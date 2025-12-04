@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beeboard hexagonal MIDI keyboard editor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #111827;
+            color: #fff;
+            overflow: hidden;
+            font-size: 16px; 
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+            padding: 1rem;
+            gap: 1rem;
+        }
+        
+        .main-area {
+            flex: 1;
+            background: #1f2937;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            overflow: auto;
+            outline: none;
+            position: relative;
+        }
+        
+        .header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+        
+        button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            color: white;
+        }
+        
+        .btn-technical { background: #2563eb; }
+        .btn-technical:hover { background: #1d4ed8; }
+        
+        .btn-full { background: #7c3aed; }
+        .btn-full:hover { background: #6d28d9; }
+        
+        .btn-import {
+            background: #059669;
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .btn-import:hover { background: #047857; }
+        
+        .btn-layout {
+            background: #d97706;
+            color: white;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        .btn-layout:hover { background: #b45309; }
+
+        .btn-mode {
+            background: #374151;
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #4b5563;
+            color: #d1d5db;
+            cursor: pointer;
+            flex: 1;
+        }
+        .btn-mode.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: white;
+        }
+
+        .transpose-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-transpose {
+            background: #4b5563;
+            color: white;
+            flex: 1;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .btn-transpose:hover { background: #6b7280; }
+        .btn-transpose:active { background: #374151; }
+        
+        .sidebar {
+            width: 420px;
+            background: #1f2937;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .sidebar-section {
+            border-bottom: 1px solid #374151;
+            padding-bottom: 1rem;
+        }
+        
+        .sidebar-section:last-child {
+            border-bottom: none;
+        }
+        
+        .sidebar h2 { font-size: 1.25rem; font-weight: bold; margin-bottom: 1rem; color: #fff; }
+        .sidebar h3 { font-size: 1rem; font-weight: bold; margin-bottom: 0.75rem; color: #93c5fd; }
+        
+        .form-group { margin-bottom: 0.75rem; }
+        
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+            color: #d1d5db;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group select {
+            width: 100%;
+            padding: 0.5rem;
+            background: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 0.375rem;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .scroll-input { cursor: ns-resize; }
+        
+        /* Note Names Grid */
+        .note-names-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.25rem;
+        }
+        .note-names-grid input {
+            padding: 0.25rem;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+        
+        /* Color Groups Panel */
+        .groups-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .group-category-label {
+            width: 100%;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.5rem;
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .group-item {
+            position: relative;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        .group-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .group-item.active {
+            box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b82f6;
+            z-index: 10;
+        }
+        
+        .group-item input[type="color"] {
+            position: absolute;
+            opacity: 0;
+            bottom: 0; 
+            right: 0;
+            width: 1px;
+            height: 1px;
+            pointer-events: none;
+        }
+
+        .group-label {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            font-size: 0.6rem;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            padding: 0 2px;
+            pointer-events: none;
+        }
+
+        .btn-ungroup {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #374151;
+            border: 1px solid #6b7280;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #ef4444;
+        }
+        .btn-ungroup.active {
+            box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ef4444;
+        }
+        
+        .btn-add-group {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #374151;
+            border: 1px dashed #6b7280;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #9ca3af;
+        }
+        .btn-add-group:hover { color: #fff; border-color: #fff; }
+
+        .group-instructions {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 1rem;
+            line-height: 1.4;
+            background: #111827;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+        }
+        
+        .color-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .color-picker-row input[type="color"] {
+            width: 3rem;
+            height: 2rem;
+            padding: 0;
+            border: none;
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+        
+        .mode-buttons {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        svg { display: block; margin: 0 auto; }
+        .hex { cursor: pointer; transition: opacity 0.1s; }
+        .hex:hover polygon { stroke: #fff !important; stroke-width: 3; }
+        .hex text { pointer-events: none; user-select: none; }
+        
+        input[type="file"] { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-area" id="mainArea" tabindex="0">
+            <div class="header">
+                <h1>Hex Editor</h1>
+                <button class="btn-technical" onclick="exportKeymap()">
+                    Keymap export
+                </button>
+                <button class="btn-full" onclick="exportDesign()">
+                    Design export
+                </button>
+                <label class="btn-import">
+                    Design import
+                    <input type="file" accept=".txt" onchange="importDesign(event)">
+                </label>
+            </div>
+            <svg id="hexGrid" oncontextmenu="return false;"></svg>
+        </div>
+        
+        <div class="sidebar">
+            
+            <div class="sidebar-section">
+                <h3>Layout Generator</h3>
+                
+                <div class="form-group">
+                    <label>Fill Vector</label>
+                    <select id="fillVector">
+                        <option value="vertical_down">Vertical, Down</option>
+                        <option value="vertical_up">Vertical, Up</option>
+                        <option value="horizontal_down">Horizontal, Down</option>
+                        <option value="horizontal_up">Horizontal, Up</option>
+                        <option value="diagonal_down">Diagonal, Down</option>
+                        <option value="diagonal_down_mirror">Diagonal, Down Mirror</option>
+                        <option value="diagonal_up">Diagonal, Up</option>
+                        <option value="diagonal_up_mirror">Diagonal, Up Mirror</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Step</label>
+                    <input type="number" id="layoutStep" value="2" min="1" max="12">
+                </div>
+
+                <div class="form-group">
+                    <label>Start Note</label>
+                    <input type="number" id="layoutStartNote" value="0" min="0" max="127">
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="autoGenerate" style="cursor: pointer;">
+                        <span>Auto-generate on change</span>
+                    </label>
+                </div>
+
+                <button class="btn-layout" onclick="generateLayout()">Create Layout</button>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Global Settings</h3>
+                
+                <div class="form-group">
+                    <label>Global Transpose</label>
+                    <div class="transpose-controls">
+                        <button class="btn-transpose" onclick="transposeAll(-1)">-</button>
+                        <button class="btn-transpose" onclick="transposeAll(1)">+</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes per Octave (NPO)</label>
+                    <input type="number" id="npoInput" value="12" min="1" max="128">
+                </div>
+
+                <div class="form-group">
+                    <label>First Note</label>
+                    <select id="firstNoteSelect"></select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Note Names</label>
+                    <div id="noteNamesContainer" class="note-names-grid"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Grid Dimensions</label>
+                    <div class="grid-inputs">
+                        <div>
+                            <label>Rows (Even only)</label>
+                            <input type="number" id="rowsInput" value="10" min="4" max="20" step="2">
+                        </div>
+                        <div>
+                            <label>Columns</label>
+                            <input type="number" id="colsInput" value="14" min="4" max="20">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Color Groups</h3>
+                
+                <div class="groups-container">
+                    <div id="ungroupBtn" class="btn-ungroup" onclick="selectUngroupTool()" title="Ungroup (Detach)">
+                        <span>&#8709;</span>
+                    </div>
+                </div>
+
+                <div class="group-category-label">Default Groups (Octaves)</div>
+                <div class="groups-container" id="defaultGroupsContainer"></div>
+
+                <div class="group-category-label">My Groups</div>
+                <div class="groups-container" id="customGroupsContainer">
+                    <button class="btn-add-group" onclick="addNewCustomGroup()" title="Add new group">+</button>
+                </div>
+
+                <div class="group-instructions">
+                    <strong>Click</strong> to select group.<br>
+                    <strong>Ctrl + Click</strong> (on box) to change color.<br>
+                    <strong>Ctrl + Click</strong> (on Key) to apply group.
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Key Settings</h3>
+                <div id="keySettings"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONSTANTS & STATE ---
+        const OCTAVE_COLORS = [
+            '#4D413B', '#586480', '#8A826D', '#776C82', 
+            '#483A54', '#5B4E4A', '#6A7B83', '#6F6460', 
+            '#635A70', '#3E5A5A', '#7A5B6E', '#4A4F59'
+        ];
+
+        let keys = [];
+        let selectedKey = null;
+        let gridSize = { rows: 10, cols: 14 };
+        const hexSize = 45;
+        
+        let groupData = {}; 
+        let activeGroupId = 'ungroup';
+        let nextCustomId = 1;
+
+        let globalSettings = {
+            npo: 12,
+            noteNames: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
+            firstNoteIndex: 0
+        };
+
+        let layoutState = {
+            mode: 'vertical' 
+        };
+
+        // --- INITIALIZATION ---
+        function init() {
+            regenerateDefaultGroups();
+            selectUngroupTool();
+            initKeys();
+            updateGlobalUI();
+            setupAutoGenerate();
+        }
+
+        function initKeys() {
+            keys = [];
+            if (gridSize.rows % 2 !== 0) gridSize.rows += 1;
+
+            let buttonNumber = 1;
+            for (let row = gridSize.rows - 1; row >= 0; row--) {
+                for (let col = 0; col < gridSize.cols; col++) {
+                    keys.push({
+                        id: `${row}-${col}`,
+                        row,
+                        col,
+                        buttonNumber: buttonNumber++,
+                        midiNote: 60,
+                        midiChannel: 1,
+                        groupId: null,
+                        manualColor: '#4b5563'
+                    });
+                }
+            }
+            
+            keys.forEach(k => {
+                const oct = Math.floor((k.midiNote + globalSettings.firstNoteIndex) / globalSettings.npo);
+                k.groupId = `default_${oct}`;
+            });
+
+            renderGrid();
+        }
+
+        // --- TRANSPOSE LOGIC (NEW) ---
+        function transposeAll(direction) {
+            // direction: 1 (Up) or -1 (Down)
+            
+            // 1. Find Min/Max
+            let minNote = 127;
+            let maxNote = 0;
+            
+            keys.forEach(k => {
+                if (k.midiNote < minNote) minNote = k.midiNote;
+                if (k.midiNote > maxNote) maxNote = k.midiNote;
+            });
+            
+            // 2. Check Boundaries
+            if (direction === -1 && minNote <= 0) return; // Block down
+            if (direction === 1 && maxNote >= 127) return; // Block up
+            
+            // 3. Apply
+            keys.forEach(k => {
+                k.midiNote += direction;
+                
+                // Update Default Groups (Octaves)
+                if (k.groupId && k.groupId.startsWith('default_')) {
+                    const oct = Math.floor((k.midiNote + globalSettings.firstNoteIndex) / globalSettings.npo);
+                    const newGroupId = `default_${oct}`;
+                    if (groupData[newGroupId]) {
+                        k.groupId = newGroupId;
+                    }
+                }
+            });
+            
+            // 4. Refresh
+            renderGrid();
+            updateSidebarKeyInfo();
+        }
+
+        // --- LAYOUT GENERATOR LOGIC ---
+
+        function generateLayout() {
+            const fillVector = document.getElementById('fillVector').value;
+            const step = parseInt(document.getElementById('layoutStep').value) || 1;
+            const next = (step * 2) + 1;
+            const startNote = parseInt(document.getElementById('layoutStartNote').value) || 0;
+
+            const maxR = gridSize.rows - 1;
+            const maxC = gridSize.cols - 1;
+
+            keys.forEach(key => {
+                let dx, dy;
+                
+                // Parse fill vector direction
+                const isDown = fillVector.includes('down');
+                const isUp = fillVector.includes('up');
+                const isMirror = fillVector.includes('mirror');
+                
+                // Calculate position based on direction
+                if (isDown) {
+                    dy = maxR - key.row;  // Start from bottom
+                } else if (isUp) {
+                    dy = key.row;  // Start from top
+                } else {
+                    dy = key.row;  // Default
+                }
+                
+                // Handle mirror for diagonal
+                if (isMirror) {
+                    dx = maxC - key.col;  // Mirror horizontally
+                } else {
+                    dx = key.col;
+                }
+
+                let noteVal = startNote;
+
+                if (fillVector.startsWith('vertical')) {
+                    // Zig-Zag Vertical
+                    const verticalShift = Math.floor(dy / 2) - ( (dy % 2) * step );
+                    const horizontalShift = dx * next;
+                    noteVal = startNote + verticalShift + horizontalShift;
+
+                } else if (fillVector.startsWith('horizontal')) {
+                    // Alternating Horizontal
+                    const horizontalShift = dx * step;
+                    const verticalShift = (Math.floor(dy / 2) * (step - 1)) + ( (dy % 2) * step );
+                    noteVal = startNote + horizontalShift + verticalShift;
+
+                } else if (fillVector.startsWith('diagonal')) {
+                    noteVal = startNote + (dx * step) + (dy * step);
+                }
+
+                let channel = 1;
+                while (noteVal > 127) {
+                    noteVal -= 12;
+                    channel++;
+                }
+                while (noteVal < 0) {
+                    noteVal += 12;
+                }
+                
+                if (channel > 16) channel = 16; 
+                
+                key.midiNote = noteVal;
+                key.midiChannel = channel;
+                
+                const oct = Math.floor((noteVal + globalSettings.firstNoteIndex) / globalSettings.npo);
+                key.groupId = `default_${oct}`;
+            });
+
+            renderGrid();
+            updateSidebarKeyInfo();
+            
+            // Don't show alert if auto-generating
+            const autoGen = document.getElementById('autoGenerate');
+            if (!autoGen || !autoGen.checked) {
+                alert("Layout Generated!");
+            }
+        }
+
+        // Setup auto-generate functionality
+        function setupAutoGenerate() {
+            const autoGenCheckbox = document.getElementById('autoGenerate');
+            const fillVectorSelect = document.getElementById('fillVector');
+            const stepInput = document.getElementById('layoutStep');
+            const startNoteInput = document.getElementById('layoutStartNote');
+            
+            function maybeAutoGenerate() {
+                if (autoGenCheckbox && autoGenCheckbox.checked) {
+                    generateLayout();
+                }
+            }
+            
+            if (fillVectorSelect) fillVectorSelect.onchange = maybeAutoGenerate;
+            if (stepInput) stepInput.oninput = maybeAutoGenerate;
+            if (startNoteInput) startNoteInput.oninput = maybeAutoGenerate;
+        }
+
+        // --- GROUP LOGIC ---
+
+        function regenerateDefaultGroups() {
+            const maxOctave = Math.ceil(128 / globalSettings.npo);
+            for(let id in groupData) {
+                if(groupData[id].type === 'default') delete groupData[id];
+            }
+            for(let i=0; i <= maxOctave; i++) {
+                const color = OCTAVE_COLORS[i % OCTAVE_COLORS.length];
+                const id = `default_${i}`;
+                groupData[id] = { id, type: 'default', color, label: `Def ${i}` };
+            }
+            updateGroupsUI();
+        }
+
+        function addNewCustomGroup() {
+            const id = `custom_${nextCustomId++}`;
+            const color = OCTAVE_COLORS[(Object.keys(groupData).length) % OCTAVE_COLORS.length];
+            groupData[id] = { id, type: 'custom', color, label: `Grp ${nextCustomId-1}` };
+            setActiveGroup(id);
+            updateGroupsUI();
+        }
+
+        function setActiveGroup(id) {
+            activeGroupId = id;
+            updateGroupsUI();
+        }
+
+        function selectUngroupTool() {
+            activeGroupId = 'ungroup';
+            updateGroupsUI();
+        }
+
+        function updateGroupColor(id, newColor) {
+            if(groupData[id]) {
+                groupData[id].color = newColor;
+                const box = document.getElementById(`group-box-${id}`);
+                if(box) box.style.backgroundColor = newColor;
+                renderGrid();
+                updateSidebarKeyInfo();
+            }
+        }
+
+        function updateGroupsUI() {
+            const defContainer = document.getElementById('defaultGroupsContainer');
+            const custContainer = document.getElementById('customGroupsContainer');
+            
+            defContainer.innerHTML = '';
+            const addBtn = custContainer.querySelector('.btn-add-group');
+            custContainer.innerHTML = '';
+            
+            Object.values(groupData).sort((a,b) => {
+                const getNum = s => parseInt(s.split('_')[1]);
+                return getNum(a.id) - getNum(b.id);
+            }).forEach(group => {
+                const div = document.createElement('div');
+                div.id = `group-box-${group.id}`;
+                div.className = `group-item ${group.id === activeGroupId ? 'active' : ''}`;
+                div.style.backgroundColor = group.color;
+                div.title = `${group.label} (Ctrl+Click to change color)`;
+                
+                const lbl = document.createElement('span');
+                lbl.className = 'group-label';
+                lbl.textContent = group.type === 'default' ? group.id.replace('default_', 'D') : group.id.replace('custom_', 'C');
+                div.appendChild(lbl);
+
+                const input = document.createElement('input');
+                input.type = 'color';
+                input.value = group.color;
+                
+                div.onclick = (e) => {
+                    if (e.target === input) return;
+                    if (e.ctrlKey) { e.preventDefault(); input.click(); } 
+                    else { setActiveGroup(group.id); }
+                };
+                input.oninput = (e) => updateGroupColor(group.id, e.target.value);
+                div.appendChild(input);
+
+                if(group.type === 'default') defContainer.appendChild(div);
+                else custContainer.appendChild(div);
+            });
+            custContainer.appendChild(addBtn);
+
+            const ungroupBtn = document.getElementById('ungroupBtn');
+            if(activeGroupId === 'ungroup') ungroupBtn.classList.add('active');
+            else ungroupBtn.classList.remove('active');
+        }
+
+        // --- UTILS & RENDER ---
+
+        function darkenHex(hex, percent) {
+            hex = hex.replace(/^\#/, '');
+            let r = parseInt(hex.substring(0, 2), 16);
+            let g = parseInt(hex.substring(2, 4), 16);
+            let b = parseInt(hex.substring(4, 6), 16);
+            r = Math.floor(r * (100 - percent) / 100);
+            g = Math.floor(g * (100 - percent) / 100);
+            b = Math.floor(b * (100 - percent) / 100);
+            r = Math.max(0, r); g = Math.max(0, g); b = Math.max(0, b);
+            const toHex = (c) => { const h = c.toString(16); return h.length === 1 ? '0' + h : h; };
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
+
+        function getDisplayColor(key) {
+            if (key.groupId && groupData[key.groupId]) {
+                const baseColor = groupData[key.groupId].color;
+                const darkenPercent = (key.midiChannel - 1) * 3; 
+                return darkenHex(baseColor, darkenPercent);
+            }
+            return key.manualColor || '#333';
+        }
+
+        function hexPoints(size) {
+            const points = [];
+            for (let i = 0; i < 6; i++) {
+                const angle = (Math.PI / 3) * i - Math.PI / 2;
+                points.push([size * Math.cos(angle), size * Math.sin(angle)]);
+            }
+            return points.map(p => p.join(',')).join(' ');
+        }
+
+        function getHexPosition(row, col, size) {
+            const xOffset = row % 2 === 0 ? size * Math.sqrt(3) / 2 : 0;
+            const x = col * size * Math.sqrt(3) + xOffset;
+            const y = row * size * 1.5;
+            return { x, y };
+        }
+
+        function getCalculatedLabel(midiNote) {
+            const npo = globalSettings.npo;
+            const offset = globalSettings.firstNoteIndex;
+            const idx = (midiNote + offset) % npo;
+            const oct = Math.floor((midiNote + offset) / npo);
+            return `${globalSettings.noteNames[idx]}${oct}`;
+        }
+
+        function renderGrid() {
+            const svg = document.getElementById('hexGrid');
+            const width = gridSize.cols * hexSize * Math.sqrt(3) + hexSize * 3;
+            const height = gridSize.rows * hexSize * 1.5 + hexSize * 3;
+            
+            svg.setAttribute('width', width);
+            svg.setAttribute('height', height);
+            svg.innerHTML = '';
+
+            keys.forEach(key => {
+                const { x, y } = getHexPosition(key.row, key.col, hexSize);
+                const isSelected = selectedKey?.id === key.id;
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('transform', `translate(${x + hexSize * 2}, ${y + hexSize * 2})`);
+                g.setAttribute('class', 'hex');
+                
+                g.onmousedown = (e) => {
+                    if (e.ctrlKey && e.button === 0) {
+                        e.preventDefault();
+                        if (activeGroupId === 'ungroup') { key.groupId = null; } 
+                        else { key.groupId = activeGroupId; }
+                        if (selectedKey && selectedKey.id === key.id) updateSidebarKeyInfo();
+                        renderGrid();
+                    } else if (e.button === 0) { selectKey(key); }
+                };
+
+                g.onwheel = (e) => {
+                    if (selectedKey && selectedKey.id === key.id) {
+                        e.preventDefault();
+                        const delta = e.deltaY < 0 ? 1 : -1;
+                        let val = key.midiNote + delta;
+                        val = Math.max(0, Math.min(127, val));
+                        if (val !== key.midiNote) {
+                            key.midiNote = val;
+                            if(key.groupId && key.groupId.startsWith('default_')) {
+                                const newOct = Math.floor((val + globalSettings.firstNoteIndex) / globalSettings.npo);
+                                const newGroupId = `default_${newOct}`;
+                                if(groupData[newGroupId]) key.groupId = newGroupId;
+                            }
+                            updateSidebarKeyInfo();
+                            renderGrid();
+                        }
+                    }
+                };
+                
+                const color = getDisplayColor(key);
+                const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                polygon.setAttribute('points', hexPoints(hexSize));
+                polygon.setAttribute('fill', isSelected ? '#3b82f6' : color);
+                polygon.setAttribute('stroke', isSelected ? '#fff' : '#6b7280');
+                polygon.setAttribute('stroke-width', isSelected ? '4' : '2');
+                g.appendChild(polygon);
+                
+                const createText = (y, fill, size, content, weight='normal') => {
+                    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    t.setAttribute('text-anchor', 'middle');
+                    t.setAttribute('y', y);
+                    t.setAttribute('fill', fill);
+                    t.setAttribute('font-size', size);
+                    if(weight !== 'normal') t.setAttribute('font-weight', weight);
+                    t.textContent = content;
+                    return t;
+                };
+
+                g.appendChild(createText('-18', '#e5e7eb', '14', `#${key.buttonNumber}`));
+                g.appendChild(createText('2', '#fff', '16', getCalculatedLabel(key.midiNote), 'bold'));
+                g.appendChild(createText('18', '#bfdbfe', '12', key.midiNote));
+                g.appendChild(createText('32', '#bbf7d0', '11', `Ch${key.midiChannel}`));
+                svg.appendChild(g);
+            });
+        }
+
+        function selectKey(key) {
+            selectedKey = key;
+            updateSidebarKeyInfo();
+            renderGrid();
+        }
+
+        // --- GLOBAL & SIDEBAR ---
+
+        function updateGlobalUI() {
+            const npoInput = document.getElementById('npoInput');
+            npoInput.value = globalSettings.npo;
+            npoInput.onchange = (e) => {
+                const val = parseInt(e.target.value) || 12;
+                if(val !== globalSettings.npo) {
+                    globalSettings.npo = val;
+                    regenerateNoteNamesArray();
+                    regenerateDefaultGroups();
+                    keys.forEach(k => {
+                        const oct = Math.floor((k.midiNote + globalSettings.firstNoteIndex) / globalSettings.npo);
+                        k.groupId = `default_${oct}`;
+                    });
+                    updateGlobalUI();
+                    renderGrid();
+                    updateSidebarKeyInfo();
+                }
+            };
+
+            const container = document.getElementById('noteNamesContainer');
+            container.innerHTML = '';
+            const select = document.getElementById('firstNoteSelect');
+            select.innerHTML = '';
+
+            globalSettings.noteNames.forEach((name, index) => {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = name;
+                input.oninput = (e) => {
+                    globalSettings.noteNames[index] = e.target.value;
+                    updateFirstNoteSelectText();
+                    renderGrid();
+                    updateSidebarKeyInfo();
+                };
+                container.appendChild(input);
+                const option = document.createElement('option');
+                option.value = index;
+                option.text = name;
+                if(index === globalSettings.firstNoteIndex) option.selected = true;
+                select.appendChild(option);
+            });
+
+            select.onchange = (e) => {
+                globalSettings.firstNoteIndex = parseInt(e.target.value);
+                regenerateDefaultGroups();
+                 keys.forEach(k => {
+                    if(k.groupId && k.groupId.startsWith('default_')) {
+                        const oct = Math.floor((k.midiNote + globalSettings.firstNoteIndex) / globalSettings.npo);
+                        k.groupId = `default_${oct}`;
+                    }
+                });
+                renderGrid();
+                updateSidebarKeyInfo();
+            };
+            
+            document.getElementById('rowsInput').onchange = (e) => {
+                let val = parseInt(e.target.value) || 10;
+                if (val % 2 !== 0) val += 1;  // Make even
+                if (val < 4) val = 4;  // Minimum 4
+                e.target.value = val;
+                gridSize.rows = val;
+                initKeys();
+            };
+            document.getElementById('colsInput').onchange = (e) => {
+                let val = parseInt(e.target.value) || 4;
+                if (val < 4) val = 4;  // Minimum 4
+                gridSize.cols = val;
+                e.target.value = val;
+                initKeys();
+            };
+        }
+
+        function updateFirstNoteSelectText() {
+            const select = document.getElementById('firstNoteSelect');
+            for(let i=0; i<select.options.length; i++){
+                select.options[i].text = globalSettings.noteNames[i];
+            }
+        }
+
+        function regenerateNoteNamesArray() {
+            const newArr = [];
+            const defaultNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+            for(let i=0; i<globalSettings.npo; i++){
+                if(globalSettings.npo === 12 && i < 12) newArr.push(defaultNames[i]);
+                else newArr.push((i+1).toString());
+            }
+            globalSettings.noteNames = newArr;
+            globalSettings.firstNoteIndex = 0;
+        }
+
+        function updateSidebarKeyInfo() {
+            const sidebar = document.getElementById('keySettings');
+            if (!selectedKey) {
+                sidebar.innerHTML = '<div style="color:#9ca3af; text-align:center; padding:1rem;">Select a key</div>';
+                return;
+            }
+            
+            let groupName = "Ungrouped (Individual)";
+            if (selectedKey.groupId && groupData[selectedKey.groupId]) {
+                const g = groupData[selectedKey.groupId];
+                groupName = (g.type === 'default' ? 'Default ' : 'Custom ') + g.id.split('_')[1];
+            }
+
+            sidebar.innerHTML = `
+                <div class="form-group">
+                    <label>Button Number</label>
+                    <div style="color:#fff; font-weight:bold;">#${selectedKey.buttonNumber}</div>
+                </div>
+                <div class="form-group">
+                    <label>Calculated Label</label>
+                    <div style="color:#fff; font-weight:bold; font-size:1.1rem;">
+                        ${getCalculatedLabel(selectedKey.midiNote)}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>MIDI Note (Scrollable)</label>
+                    <input type="number" id="keyNoteInput" class="scroll-input" 
+                           value="${selectedKey.midiNote}" min="0" max="127">
+                </div>
+                <div class="form-group">
+                    <label>MIDI Channel (Scrollable)</label>
+                    <input type="number" id="keyChanInput" class="scroll-input" 
+                           value="${selectedKey.midiChannel}" min="1" max="16">
+                </div>
+                <div class="form-group">
+                    <label>Current Color Group</label>
+                    <div style="background:#374151; padding:0.5rem; border-radius:0.25rem; font-size:0.9rem; margin-bottom:0.5rem;">
+                        ${groupName}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Individual Color</label>
+                    <div class="color-picker-row">
+                        <input type="color" id="keyColorPicker" value="${selectedKey.manualColor}">
+                        <span style="font-size:0.8rem; color:#9ca3af;">${selectedKey.manualColor}</span>
+                    </div>
+                </div>
+            `;
+
+            const noteIn = document.getElementById('keyNoteInput');
+            const chanIn = document.getElementById('keyChanInput');
+            const colorPick = document.getElementById('keyColorPicker');
+            
+            setupScrollInput(noteIn, 'midiNote', 0, 127);
+            setupScrollInput(chanIn, 'midiChannel', 1, 16);
+
+            colorPick.oninput = (e) => {
+                selectedKey.manualColor = e.target.value;
+                selectedKey.groupId = null; 
+                e.target.nextElementSibling.textContent = e.target.value;
+                const groupLabelDiv = sidebar.querySelectorAll('div')[4].querySelector('div');
+                if(groupLabelDiv) groupLabelDiv.textContent = "Ungrouped (Individual)";
+                renderGrid();
+            };
+        }
+
+        function setupScrollInput(el, field, min, max) {
+            const update = () => {
+                let val = parseInt(el.value) || min;
+                val = Math.max(min, Math.min(max, val));
+                el.value = val;
+                if(selectedKey) {
+                    selectedKey[field] = val;
+                    if(field === 'midiNote' && selectedKey.groupId && selectedKey.groupId.startsWith('default_')) {
+                         const newOct = Math.floor((val + globalSettings.firstNoteIndex) / globalSettings.npo);
+                         const newGroupId = `default_${newOct}`;
+                         if(groupData[newGroupId]) selectedKey.groupId = newGroupId;
+                    }
+                    updateSidebarKeyInfo(); 
+                    renderGrid();
+                }
+            };
+            el.oninput = update;
+            el.addEventListener('wheel', (e) => {
+                if(document.activeElement === el || el.matches(':hover')){
+                    e.preventDefault();
+                    let val = parseInt(el.value) || min;
+                    val += (e.deltaY < 0 ? 1 : -1);
+                    el.value = Math.max(min, Math.min(max, val));
+                    update();
+                }
+            }, {passive:false});
+        }
+
+        // --- EXPORT / IMPORT ---
+        function copyToClipboard(text, type) {
+            navigator.clipboard.writeText(text).then(() => alert(`${type} copied!`)).catch(err => console.error(err));
+        }
+
+        function exportKeymap() {
+            const sorted = [...keys].sort((a,b) => a.buttonNumber - b.buttonNumber);
+            let output = "";
+            let colCount = 0;
+            sorted.forEach((k, index) => {
+                output += `${k.midiNote}.${k.midiChannel}\n`;
+                colCount++;
+                if (colCount === gridSize.cols && index < sorted.length - 1) {
+                    output += "\n"; colCount = 0;
+                }
+            });
+            copyToClipboard(output, 'Keymap export');
+        }
+
+        function exportDesign() {
+            let out = `[SETTINGS]\nNPO=${globalSettings.npo}\nFirstNoteIndex=${globalSettings.firstNoteIndex}\nNoteNames=${globalSettings.noteNames.join(',')}\nRows=${gridSize.rows}\nCols=${gridSize.cols}\n\n[GROUPS]\n`;
+            Object.values(groupData).forEach(g => out += `${g.id}:${g.color}:${g.type}\n`);
+            out += `\n[KEYS]\n`;
+            const sorted = [...keys].sort((a,b) => a.buttonNumber - b.buttonNumber);
+            sorted.forEach(k => {
+                const label = getCalculatedLabel(k.midiNote);
+                const gid = k.groupId ? k.groupId : 'null';
+                out += `${k.midiNote}.${k.midiChannel},${label},${k.manualColor},${gid}\n`;
+            });
+            copyToClipboard(out, 'Design export');
+        }
+
+        function importDesign(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const lines = e.target.result.split('\n').map(l => l.trim());
+                let section = '';
+                let tempKeysData = [], tempGroupsData = {};
+                let iNPO = globalSettings.npo, iRows = gridSize.rows, iCols = gridSize.cols;
+                
+                for(let line of lines) {
+                    if(!line) continue;
+                    if(line.startsWith('[')) { section = line; continue; }
+                    if(section === '[SETTINGS]') {
+                        const [k, v] = line.split('=');
+                        if(k === 'NPO') iNPO = parseInt(v);
+                        if(k === 'FirstNoteIndex') globalSettings.firstNoteIndex = parseInt(v);
+                        if(k === 'NoteNames') globalSettings.noteNames = v.split(',');
+                        if(k === 'Rows') iRows = parseInt(v);
+                        if(k === 'Cols') iCols = parseInt(v);
+                    } else if(section === '[GROUPS]') {
+                        const [id, color, type] = line.split(':');
+                        tempGroupsData[id] = { id, color, type: type || 'custom', label: (type||'custom') === 'default' ? id.replace('default_', 'Def ') : id.replace('custom_', 'Grp ') };
+                    } else if(section === '[KEYS]') tempKeysData.push(line);
+                }
+                
+                globalSettings.npo = iNPO; gridSize.rows = iRows; gridSize.cols = iCols;
+                document.getElementById('npoInput').value = iNPO;
+                document.getElementById('rowsInput').value = iRows;
+                document.getElementById('colsInput').value = iCols;
+                initKeys();
+                groupData = tempGroupsData;
+                
+                let maxCust = 0;
+                Object.keys(groupData).forEach(k => { if(k.startsWith('custom_')) { const n=parseInt(k.split('_')[1]); if(n>maxCust) maxCust=n; }});
+                nextCustomId = maxCust + 1;
+
+                tempKeysData.forEach((line, i) => {
+                    if(i < keys.length) {
+                        const parts = line.split(',');
+                        const [n, c] = parts[0].split('.');
+                        keys[i].midiNote = parseInt(n); keys[i].midiChannel = parseInt(c);
+                        keys[i].manualColor = parts[2];
+                        keys[i].groupId = (parts[3] && parts[3] !== 'null') ? parts[3] : null;
+                    }
+                });
+                updateGlobalUI(); updateGroupsUI(); renderGrid();
+                alert('Import successful!');
+            };
+            reader.readAsText(file);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if(!selectedKey) { if(keys.length) selectKey(keys[0]); return; }
+            let r = selectedKey.row, c = selectedKey.col, moved = false;
+            if(e.key === 'ArrowLeft') { c--; moved=true; }
+            else if(e.key === 'ArrowRight') { c++; moved=true; }
+            else if(e.key === 'ArrowUp') { r--; moved=true; }
+            else if(e.key === 'ArrowDown') { r++; moved=true; }
+            if(moved) { e.preventDefault(); const t = keys.find(k => k.row === r && k.col === c); if(t) selectKey(t); }
+        });
+
+        init();
+    </script>
+</body>
+</html>
