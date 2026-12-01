@@ -1,321 +1,141 @@
 <!DOCTYPE html>
-<html lang="lv">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beeboard hexagonal MIDI keyboard editor</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-            background: #111827;
-            color: #fff;
-            overflow: hidden;
-            font-size: 16px; 
+            background: #111827; color: #fff; overflow: hidden; font-size: 16px;
         }
-        
-        .container {
-            display: flex;
-            height: 100vh;
-            padding: 1rem;
-            gap: 1rem;
-        }
-        
+        .container { display: flex; height: 100vh; padding: 1rem; gap: 1rem; }
         .main-area {
-            flex: 1;
-            background: #1f2937;
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            overflow: auto;
-            outline: none;
-            position: relative;
+            flex: 1; background: #1f2937; border-radius: 0.75rem; padding: 1.5rem;
+            overflow: auto; outline: none; position: relative;
         }
-        
-        .header {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        
-        h1 {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin-right: 1rem;
-        }
-        
+        .header { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+        h1 { font-size: 1.5rem; font-weight: bold; margin-right: 0.5rem; }
+
         button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            border: none;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            font-size: 0.95rem;
-            font-weight: 500;
-            transition: background-color 0.2s;
-            color: white;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.5rem 1rem; border: none; border-radius: 0.5rem; cursor: pointer;
+            font-size: 0.95rem; font-weight: 500; transition: background-color 0.2s; color: white;
         }
-        
         .btn-technical { background: #2563eb; }
         .btn-technical:hover { background: #1d4ed8; }
-        
         .btn-full { background: #7c3aed; }
         .btn-full:hover { background: #6d28d9; }
-        
+        .btn-secondary { background: #374151; border: 1px solid #4b5563; }
+        .btn-secondary:hover { background: #4b5563; }
+        .btn-small { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
         .btn-import {
-            background: #059669;
-            color: white;
-            display: flex;
-            align-items: center;
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            font-size: 0.95rem;
-            font-weight: 500;
+            background: #059669; color: white; display: flex; align-items: center;
+            padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.95rem; font-weight: 500;
         }
         .btn-import:hover { background: #047857; }
-        
-        .btn-layout {
-            background: #d97706;
-            color: white;
-            width: 100%;
-            margin-top: 0.5rem;
-        }
-        .btn-layout:hover { background: #b45309; }
 
-        .btn-mode {
-            background: #374151;
-            font-size: 0.8rem;
-            padding: 0.25rem 0.5rem;
-            border: 1px solid #4b5563;
-            color: #d1d5db;
-            cursor: pointer;
-            flex: 1;
-        }
-        .btn-mode.active {
-            background: #2563eb;
-            border-color: #2563eb;
-            color: white;
-        }
+        .header-info { font-size: 0.8rem; color: #9ca3af; margin-left: auto; text-align: right; line-height: 1.4; }
+        .warn { color: #fbbf24; }
 
-        .transpose-controls {
-            display: flex;
-            gap: 0.5rem;
-        }
-        .btn-transpose {
-            background: #4b5563;
-            color: white;
-            flex: 1;
-            font-size: 1.2rem;
-            font-weight: bold;
-        }
+        .transpose-controls { display: flex; gap: 0.5rem; }
+        .btn-transpose { background: #4b5563; color: white; flex: 1; font-size: 1.15rem; font-weight: bold; padding: 0.45rem; }
         .btn-transpose:hover { background: #6b7280; }
         .btn-transpose:active { background: #374151; }
-        
+
         .sidebar {
-            width: 420px;
-            background: #1f2937;
-            border-radius: 0.75rem;
-            padding: 1rem;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
+            width: 430px; background: #1f2937; border-radius: 0.75rem; padding: 1rem;
+            overflow-y: auto; display: flex; flex-direction: column; gap: 1.25rem;
         }
-        
-        .sidebar-section {
-            border-bottom: 1px solid #374151;
-            padding-bottom: 1rem;
-        }
-        
-        .sidebar-section:last-child {
-            border-bottom: none;
-        }
-        
-        .sidebar h2 { font-size: 1.25rem; font-weight: bold; margin-bottom: 1rem; color: #fff; }
+        .sidebar-section { border-bottom: 1px solid #374151; padding-bottom: 1rem; }
+        .sidebar-section:last-child { border-bottom: none; }
         .sidebar h3 { font-size: 1rem; font-weight: bold; margin-bottom: 0.75rem; color: #93c5fd; }
-        
+
         .form-group { margin-bottom: 0.75rem; }
-        
-        .form-group label {
-            display: block;
-            font-size: 0.85rem;
-            margin-bottom: 0.25rem;
-            color: #d1d5db;
+        .form-group label { display: block; font-size: 0.85rem; margin-bottom: 0.25rem; color: #d1d5db; }
+        .form-group input[type="text"], .form-group input[type="number"], .form-group select {
+            width: 100%; padding: 0.5rem; background: #374151; border: 1px solid #4b5563;
+            border-radius: 0.375rem; color: white; font-size: 0.9rem;
         }
-        
-        .form-group input[type="text"],
-        .form-group input[type="number"],
-        .form-group select {
-            width: 100%;
-            padding: 0.5rem;
-            background: #374151;
-            border: 1px solid #4b5563;
-            border-radius: 0.375rem;
-            color: white;
-            font-size: 0.9rem;
-        }
-        
-        .form-group input:focus, .form-group select:focus {
-            outline: none;
-            border-color: #3b82f6;
-        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #3b82f6; }
+        .form-group select optgroup { background: #1f2937; color: #93c5fd; }
+        .form-group select option { background: #374151; color: #fff; }
 
+        .check-row { display: flex !important; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; color: #d1d5db; }
+        .check-row input { cursor: pointer; width: 1rem; height: 1rem; }
+        .inline-row { display: flex; gap: 0.5rem; align-items: center; }
+        .inline-row input { flex: 1; }
         .scroll-input { cursor: ns-resize; }
-        
-        /* Note Names Grid */
-        .note-names-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.25rem;
+        .hint { font-size: 0.72rem; color: #9ca3af; margin-top: 0.25rem; line-height: 1.35; }
+        .value-box { background: #111827; border: 1px solid #374151; border-radius: 0.375rem; padding: 0.45rem 0.5rem; font-size: 0.9rem; }
+
+        .note-names-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; }
+        .note-names-grid input { padding: 0.25rem !important; text-align: center; font-size: 0.85rem !important; }
+        .symbol-bar { display: flex; flex-wrap: wrap; gap: 0.2rem; margin-bottom: 0.35rem; }
+        .symbol-bar button {
+            padding: 0.15rem 0.45rem; font-size: 0.95rem; background: #374151; border: 1px solid #4b5563;
+            border-radius: 0.25rem; min-width: 1.8rem;
         }
-        .note-names-grid input {
-            padding: 0.25rem;
-            text-align: center;
-            font-size: 0.8rem;
-        }
-        
-        /* Color Groups Panel */
-        .groups-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-        }
-        
+        .symbol-bar button:hover { background: #4b5563; }
+
+        .groups-container { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
         .group-category-label {
-            width: 100%;
-            font-size: 0.75rem;
-            color: #9ca3af;
-            margin-top: 0.5rem;
-            margin-bottom: 0.25rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            width: 100%; font-size: 0.75rem; color: #9ca3af; margin-top: 0.6rem; margin-bottom: 0.15rem;
+            text-transform: uppercase; letter-spacing: 0.05em;
         }
-
+        .group-row-label { width: 100%; font-size: 0.7rem; color: #6b7280; margin-top: 0.25rem; }
         .group-item {
-            position: relative;
-            width: 2.5rem;
-            height: 2.5rem;
-            border-radius: 0.25rem;
-            cursor: pointer;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-            transition: transform 0.1s;
+            position: relative; width: 2.4rem; height: 2.4rem; border-radius: 0.25rem; cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform 0.1s;
         }
-
-        .group-item:hover {
-            transform: scale(1.05);
-        }
-        
-        .group-item.active {
-            box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b82f6;
-            z-index: 10;
-        }
-        
-        .group-item input[type="color"] {
-            position: absolute;
-            opacity: 0;
-            bottom: 0; 
-            right: 0;
-            width: 1px;
-            height: 1px;
-            pointer-events: none;
-        }
-
+        .group-item:hover { transform: scale(1.05); }
+        .group-item.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b82f6; z-index: 10; }
+        .group-item input[type="color"] { position: absolute; opacity: 0; bottom: 0; right: 0; width: 1px; height: 1px; pointer-events: none; }
         .group-label {
-            position: absolute;
-            bottom: 0;
-            right: 0;
-            font-size: 0.6rem;
-            background: rgba(0,0,0,0.5);
-            color: white;
-            padding: 0 2px;
-            pointer-events: none;
+            position: absolute; bottom: 0; right: 0; font-size: 0.58rem; background: rgba(0,0,0,0.55);
+            color: white; padding: 0 2px; pointer-events: none;
         }
-
-        .btn-ungroup {
-            width: 2.5rem;
-            height: 2.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #374151;
-            border: 1px solid #6b7280;
-            border-radius: 0.25rem;
-            cursor: pointer;
-            font-size: 1.2rem;
-            color: #ef4444;
+        .group-item.overridden::after {
+            content: ''; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: #fff;
+            box-shadow: 0 0 0 1px #000;
         }
-        .btn-ungroup.active {
-            box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ef4444;
-        }
-        
         .btn-add-group {
-            width: 2.5rem;
-            height: 2.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #374151;
-            border: 1px dashed #6b7280;
-            border-radius: 0.25rem;
-            cursor: pointer;
-            font-size: 1.5rem;
-            color: #9ca3af;
+            width: 2.4rem; height: 2.4rem; display: flex; align-items: center; justify-content: center;
+            background: #374151; border: 1px dashed #6b7280; border-radius: 0.25rem; cursor: pointer;
+            font-size: 1.5rem; color: #9ca3af; padding: 0;
         }
         .btn-add-group:hover { color: #fff; border-color: #fff; }
-
         .group-instructions {
-            font-size: 0.75rem;
-            color: #9ca3af;
-            margin-top: 1rem;
-            line-height: 1.4;
-            background: #111827;
-            padding: 0.5rem;
-            border-radius: 0.25rem;
+            font-size: 0.75rem; color: #9ca3af; margin-top: 0.75rem; line-height: 1.4;
+            background: #111827; padding: 0.5rem; border-radius: 0.25rem;
         }
-        
-        .color-picker-row {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .color-picker-row input[type="color"] {
-            width: 3rem;
-            height: 2rem;
-            padding: 0;
-            border: none;
-            border-radius: 0.25rem;
-            cursor: pointer;
-        }
-
-        .grid-inputs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-        }
-        
-        .mode-buttons {
-            display: flex;
-            gap: 0.25rem;
-            margin-bottom: 0.5rem;
-        }
+        .color-picker-row { display: flex; align-items: center; gap: 0.5rem; }
+        .color-picker-row input[type="color"] { width: 3rem; height: 2rem; padding: 0; border: none; border-radius: 0.25rem; cursor: pointer; }
+        .grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
 
         svg { display: block; margin: 0 auto; }
-        .hex { cursor: pointer; transition: opacity 0.1s; }
-        .hex:hover polygon { stroke: #fff !important; stroke-width: 3; }
+        .hex { cursor: pointer; }
+        .hex:hover polygon.body { stroke: #fff !important; stroke-width: 3; }
         .hex text { pointer-events: none; user-select: none; }
-        
         input[type="file"] { display: none; }
+
+        .tab-bar { display: flex; gap: 0.25rem; position: sticky; top: -1rem; background: #1f2937; padding: 0.25rem 0 0.5rem; z-index: 20; }
+        .tab-btn { flex: 1; background: #374151; padding: 0.45rem 0.3rem; font-size: 0.85rem; border-radius: 0.375rem; }
+        .tab-btn:hover { background: #4b5563; }
+        .tab-btn.active { background: #2563eb; }
+        .tab-panel { display: none; flex-direction: column; gap: 1.25rem; }
+        .tab-panel.active { display: flex; }
+        .warning-box { background: #422006; border: 1px solid #b45309; color: #fde68a; padding: 0.5rem 0.6rem;
+            border-radius: 0.375rem; font-size: 0.8rem; line-height: 1.4; margin-bottom: 0.75rem; }
+        .toast {
+            position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+            background: #065f46; color: #fff; padding: 0.6rem 1.2rem; border-radius: 0.5rem;
+            font-size: 0.9rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 100;
+        }
+        .toast.show { opacity: 1; }
+        .toast.error { background: #991b1b; }
     </style>
 </head>
 <body>
@@ -323,826 +143,1446 @@
         <div class="main-area" id="mainArea" tabindex="0">
             <div class="header">
                 <h1>Hex Editor</h1>
-                <button class="btn-technical" onclick="exportKeymap()">
-                    Keymap export
-                </button>
-                <button class="btn-full" onclick="exportDesign()">
-                    Design export
-                </button>
-                <label class="btn-import">
+                <button class="btn-technical" onclick="saveKeymapAs()" title="Save keymap as .txt file">Keymap Save As…</button>
+                <button class="btn-secondary btn-small" onclick="copyKeymap()" title="Copy keymap to clipboard">Copy</button>
+                <button class="btn-full" onclick="saveDesignAs()" title="Save design as .json file">Design Save As…</button>
+                <button class="btn-secondary" onclick="saveSVGAs()" title="Export the board as a vector SVG drawing">SVG Save As…</button>
+                <button class="btn-secondary btn-small" onclick="undo()" title="Undo (Ctrl+Z)">↶ Undo</button>
+                <button class="btn-secondary btn-small" onclick="redo()" title="Redo (Ctrl+Y)">↷ Redo</button>
+                <label class="btn-import" title="Open design (.json, also legacy .txt format)">
                     Design import
-                    <input type="file" accept=".txt" onchange="importDesign(event)">
+                    <input type="file" accept=".json,.txt" onchange="importDesign(event)">
                 </label>
+                <div class="header-info" id="headerInfo"></div>
             </div>
             <svg id="hexGrid" oncontextmenu="return false;"></svg>
         </div>
-        
+
         <div class="sidebar">
-            
-            <div class="sidebar-section">
-                <h3>Layout Generator</h3>
-                
-                <div class="form-group">
-                    <label>Fill Vector</label>
-                    <select id="fillVector">
-                        <option value="vertical_down">Vertical, Down</option>
-                        <option value="vertical_up">Vertical, Up</option>
-                        <option value="horizontal_down">Horizontal, Down</option>
-                        <option value="horizontal_up">Horizontal, Up</option>
-                        <option value="diagonal_down">Diagonal, Down</option>
-                        <option value="diagonal_down_mirror">Diagonal, Down Mirror</option>
-                        <option value="diagonal_up">Diagonal, Up</option>
-                        <option value="diagonal_up_mirror">Diagonal, Up Mirror</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Step</label>
-                    <input type="number" id="layoutStep" value="2" min="1" max="12">
-                </div>
-
-                <div class="form-group">
-                    <label>Start Note</label>
-                    <input type="number" id="layoutStartNote" value="0" min="0" max="127">
-                </div>
-
-                <div class="form-group">
-                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                        <input type="checkbox" id="autoGenerate" style="cursor: pointer;">
-                        <span>Auto-generate on change</span>
-                    </label>
-                </div>
-
-                <button class="btn-layout" onclick="generateLayout()">Create Layout</button>
+            <div class="tab-bar">
+                <button class="tab-btn active" data-tab="layout">Layout</button>
+                <button class="tab-btn" data-tab="colors">Colors</button>
+                <button class="tab-btn" data-tab="notes">Notes &amp; Grid</button>
+                <button class="tab-btn" data-tab="key">Key</button>
             </div>
 
-            <div class="sidebar-section">
-                <h3>Global Settings</h3>
-                
-                <div class="form-group">
-                    <label>Global Transpose</label>
-                    <div class="transpose-controls">
-                        <button class="btn-transpose" onclick="transposeAll(-1)">-</button>
-                        <button class="btn-transpose" onclick="transposeAll(1)">+</button>
+            <!-- ================= LAYOUT TAB ================= -->
+            <div class="tab-panel active" data-tab="layout">
+                <div class="sidebar-section">
+                    <h3>Layout</h3>
+                    <div class="form-group">
+                        <label>Preset layout</label>
+                        <select id="presetSelect"></select>
+                    </div>
+                    <div id="layoutWarning" class="warning-box" style="display:none"></div>
+
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label>Right Facing Steps</label>
+                            <input type="number" id="rightSteps" class="scroll-input" value="5">
+                        </div>
+                        <div class="form-group">
+                            <label>Up/Right Facing Steps</label>
+                            <input type="number" id="upRightSteps" class="scroll-input" value="2">
+                        </div>
+                        <div class="form-group">
+                            <label>Steps to Eq (NPO)</label>
+                            <input type="number" id="npoInput" class="scroll-input" value="12" min="1" max="127">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="check-row"><input type="checkbox" id="autoLayout" checked> <span>Auto layout (isomorphic formula)</span></label>
+                        <div class="hint">On: every key = note of key #1 + column·Right + row·Up/Right. Changing a parameter rebuilds the board at once; your manual key edits are kept on top.
+                            Off: free “hand-made” layout, the formula is not applied.</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="check-row"><input type="checkbox" id="autoChannels" checked> <span>Auto channels (a repeated note gets Ch2, Ch3…)</span></label>
+                    </div>
+                    <div class="form-group">
+                        <label class="check-row"><input type="checkbox" id="enumerateScale"> <span>Enumerate scale (numbers 0…NPO-1 instead of names)</span></label>
+                    </div>
+                    <button class="btn-secondary btn-small" onclick="resetAllManual()" title="Remove all manual key edits (notes, channels, colours)">Reset all manual key edits</button>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Transpose</h3>
+                    <div class="form-group">
+                        <label>Global (±1 step) · note on key #1: <b id="baseNoteLabel">–</b></label>
+                        <div class="transpose-controls">
+                            <button class="btn-transpose" onclick="transposeGlobal(-1)">−</button>
+                            <button class="btn-transpose" onclick="transposeGlobal(1)">+</button>
+                        </div>
+                    </div>
+                    <div class="grid-inputs">
+                        <div class="form-group">
+                            <label>Horizontal (one key)</label>
+                            <div class="transpose-controls">
+                                <button class="btn-transpose" onclick="moveFigure(-1, 0)" title="Move the figure one key left">◀</button>
+                                <button class="btn-transpose" onclick="moveFigure(1, 0)" title="Move the figure one key right">▶</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Diagonal (one key)</label>
+                            <div class="transpose-controls">
+                                <button class="btn-transpose" onclick="moveFigure(0, -1)" title="Move the figure one key down-left">↙</button>
+                                <button class="btn-transpose" onclick="moveFigure(0, 1)" title="Move the figure one key up-right">↗</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hint">The whole figure (notes, colours, channels, manual edits) travels over the board.</div>
+                </div>
+            </div>
+
+            <!-- ================= COLORS TAB ================= -->
+            <div class="tab-panel" data-tab="colors">
+                <div class="sidebar-section">
+                    <h3>Color Groups</h3>
+                    <div class="form-group">
+                        <label>Color scheme</label>
+                        <select id="colorScheme">
+                            <option value="octaves">Octaves (one colour per octave)</option>
+                            <option value="piano">Piano (white / black keys)</option>
+                        </select>
+                        <div class="hint">One colour per octave. The layout repeats itself every few rows — each repeated copy gets its own colour set (′), which travels with the figure, so the shapes never change. Repeated notes get the next MIDI channel (Ch2, Ch3…).</div>
+                    </div>
+
+                    <div class="group-category-label">Automatic groups</div>
+                    <div class="groups-container" id="defaultGroupsContainer"></div>
+
+                    <div class="group-category-label">My Groups</div>
+                    <div class="groups-container" id="customGroupsContainer">
+                        <button class="btn-add-group" onclick="addNewCustomGroup()" title="Add new group">+</button>
+                    </div>
+
+                    <div class="group-instructions">
+                        <strong>Click</strong> a box to select the group (clicking a key selects its group).<br>
+                        <strong>Ctrl + Click</strong> a box to change its colour.<br>
+                        <strong>Ctrl + Click / drag</strong> on keys to apply the selected group.
                     </div>
                 </div>
+            </div>
 
-                <div class="form-group">
-                    <label>Notes per Octave (NPO)</label>
-                    <input type="number" id="npoInput" value="12" min="1" max="128">
+            <!-- ================= NOTES & GRID TAB ================= -->
+            <div class="tab-panel" data-tab="notes">
+                <div class="sidebar-section">
+                    <h3>Notes</h3>
+                    <div class="form-group">
+                        <label>First Note (MIDI 0 =)</label>
+                        <select id="firstNoteSelect"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Note Names</label>
+                        <div class="symbol-bar" id="symbolBar"></div>
+                        <div id="noteNamesContainer" class="note-names-grid"></div>
+                        <div class="hint">Symbols from the Terpstra presets — click inserts into the last focused field.</div>
+                    </div>
                 </div>
-
-                <div class="form-group">
-                    <label>First Note</label>
-                    <select id="firstNoteSelect"></select>
-                </div>
-                
-                <div class="form-group">
-                    <label>Note Names</label>
-                    <div id="noteNamesContainer" class="note-names-grid"></div>
-                </div>
-
-                <div class="form-group">
-                    <label>Grid Dimensions</label>
+                <div class="sidebar-section">
+                    <h3>Grid</h3>
                     <div class="grid-inputs">
-                        <div>
+                        <div class="form-group">
                             <label>Rows (Even only)</label>
                             <input type="number" id="rowsInput" value="10" min="4" max="20" step="2">
                         </div>
-                        <div>
+                        <div class="form-group">
                             <label>Columns</label>
                             <input type="number" id="colsInput" value="14" min="4" max="20">
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="sidebar-section">
-                <h3>Color Groups</h3>
-                
-                <div class="groups-container">
-                    <div id="ungroupBtn" class="btn-ungroup" onclick="selectUngroupTool()" title="Ungroup (Detach)">
-                        <span>&#8709;</span>
+                <div class="sidebar-section">
+                    <h3>SVG export</h3>
+                    <div class="form-group">
+                        <label>Key spacing (mm, centre to centre)</label>
+                        <div class="inline-row">
+                            <input type="number" id="svgSpacing" class="scroll-input" value="19" min="5" max="60" step="0.5">
+                            <button class="btn-secondary btn-small" onclick="saveSVGAs()">SVG Save As…</button>
+                        </div>
+                        <div class="hint">Hexagons are grouped by colour group (one group per colour group), note names and button numbers are text placed on the key coordinates.</div>
                     </div>
                 </div>
-
-                <div class="group-category-label">Default Groups (Octaves)</div>
-                <div class="groups-container" id="defaultGroupsContainer"></div>
-
-                <div class="group-category-label">My Groups</div>
-                <div class="groups-container" id="customGroupsContainer">
-                    <button class="btn-add-group" onclick="addNewCustomGroup()" title="Add new group">+</button>
-                </div>
-
-                <div class="group-instructions">
-                    <strong>Click</strong> to select group.<br>
-                    <strong>Ctrl + Click</strong> (on box) to change color.<br>
-                    <strong>Ctrl + Click</strong> (on Key) to apply group.
-                </div>
             </div>
 
-            <div class="sidebar-section">
-                <h3>Key Settings</h3>
-                <div id="keySettings"></div>
+            <!-- ================= KEY TAB ================= -->
+            <div class="tab-panel" data-tab="key">
+                <div class="sidebar-section">
+                    <h3>Key Settings</h3>
+                    <div id="keySettings"></div>
+                </div>
+                <div class="sidebar-section">
+                    <h3>Copy / paste key</h3>
+                    <div class="inline-row">
+                        <button class="btn-secondary btn-small" onclick="copyKey()">Copy selected (Ctrl+C)</button>
+                        <button class="btn-secondary btn-small" onclick="pasteKey()">Paste to selected (Ctrl+V)</button>
+                    </div>
+                    <div class="hint" id="clipInfo">Nothing copied yet. Copies note, channel and colour group. <b>Alt + Click / drag</b> on keys pastes too.</div>
+                </div>
             </div>
         </div>
     </div>
+    <div class="toast" id="toast"></div>
 
     <script>
-        // --- CONSTANTS & STATE ---
-        const OCTAVE_COLORS = [
-            '#4D413B', '#586480', '#8A826D', '#776C82', 
-            '#483A54', '#5B4E4A', '#6A7B83', '#6F6460', 
-            '#635A70', '#3E5A5A', '#7A5B6E', '#4A4F59'
+        // =====================================================================
+        //  MODEL — the picture is a pure function of these values:
+        //    layout (preset, Right, Up/Right, NPO, base note on key #1, auto on/off)
+        //    + note names + colour scheme + manual per-key edits + group colours
+        //  Nothing is guessed from history, so the same values always give the same board.
+        // =====================================================================
+
+        const TERPSTRA_PRESETS = [
+            {"group": "Terpstra · Isomorphic Layouts for 12-ET", "name": "Jankó / 6-6/Balanced/Symmetric/Bilinear/Uniform", "right": 2, "upRight": 1, "npo": 12, "enumerate": false, "names": ["C", "D♭/C♯", "D", "E♭/D♯", "E", "F", "G♭/F♯", "G", "A♭/G♯", "A", "B♭/A♯", "B"], "colors": ["#ffffff", "#7b7b7b", "#ffffff", "#7b7b7b", "#ffffff", "#ffffff", "#7b7b7b", "#ffffff", "#7b7b7b", "#ffffff", "#7b7b7b", "#ffffff"]},
+            {"group": "Terpstra · Isomorphic Layouts for 12-ET", "name": "Harmonic Table / Sonome / Tonnetz / 5-L Lattice / Matrix Model", "right": 4, "upRight": 7, "npo": 12, "enumerate": false, "names": ["C", "D♭/C♯", "D", "E♭/D♯", "E", "F", "G♭/F♯", "G", "A♭/G♯", "A", "B♭/A♯", "B"], "colors": ["#ffffff", "#bababa", "#8ef4fb", "#bababa", "#ffffff", "#ffffff", "#bababa", "#ffffff", "#49aded", "#ffffff", "#bababa", "#ffffff"]},
+            {"group": "Terpstra · Isomorphic Layouts for 12-ET", "name": "Wicki-Hayden", "right": 2, "upRight": 7, "npo": 12, "enumerate": false, "names": ["C", "D♭/C♯", "D", "E♭/D♯", "E", "F", "G♭/F♯", "G", "A♭/G♯", "A", "B♭/A♯", "B"], "colors": ["#ffffff", "#ff9f40", "#ffffff", "#ff9f40", "#ffffff", "#ffffff", "#ff9f40", "#ffffff", "#ff9f40", "#ffffff", "#ff9f40", "#ffffff"]},
+            {"group": "Terpstra · Isomorphic Layouts for 12-ET", "name": "B-System Chromatic Button", "right": 3, "upRight": 2, "npo": 12, "enumerate": false, "names": ["C", "D♭/C♯", "D", "E♭/D♯", "E", "F", "G♭/F♯", "G", "A♭/G♯", "A", "B♭/A♯", "B"], "colors": ["#ffffff", "#7b7b7b", "#ffffff", "#7b7b7b", "#ffffff", "#ffffff", "#7b7b7b", "#ffffff", "#7b7b7b", "#ffffff", "#7b7b7b", "#ffffff"]},
+            {"group": "Terpstra · Isomorphic Layouts for 12-ET", "name": "C-System Chromatic Button", "right": 3, "upRight": 1, "npo": 12, "enumerate": false, "names": ["C", "D♭/C♯", "D", "E♭/D♯", "E", "F", "G♭/F♯", "G", "A♭/G♯", "A", "B♭/A♯", "B"], "colors": ["#ffffff", "#7b7b7b", "#ffffff", "#7b7b7b", "#ffffff", "#ffffff", "#7b7b7b", "#ffffff", "#7b7b7b", "#ffffff", "#7b7b7b", "#ffffff"]},
+            {"group": "Terpstra · Just Intonation", "name": "7-JI Rast Maqam / Eight Echos — Bosanquet / Wilson / Terpstra", "right": 1, "upRight": 0, "npo": 7, "enumerate": false, "names": ["1/1", "9/8", "27/22", "4/3", "3/2", "27/16", "81/44"], "colors": ["#ffffff", "#ffc37d", "#ff9fb7", "#f7ffaf", "#f7ffaf", "#ffc37d", "#ff9fb7"]},
+            {"group": "Terpstra · Just Intonation", "name": "12-JI-7L Jankó / 6-6/Balanced/Symmetric/Bilinear/Uniform", "right": 2, "upRight": 1, "npo": 12, "enumerate": false, "names": ["1/1", "16/15", "9/8", "6/5", "5/4", "4/3", "7/5", "3/2", "8/5", "5/3", "7/4", "15/8"], "colors": ["#55d455", "#55f4aa", "#55ffff", "#55b4ff", "#5555ea", "#aa55ff", "#ff55ff", "#ff55aa", "#f45555", "#ffaa55", "#ffff55", "#aaf455"]},
+            {"group": "Terpstra · Just Intonation", "name": "17-JI-5L-Arabic-theoretical Bosanquet / Wilson / Terpstra", "right": 3, "upRight": 2, "npo": 17, "enumerate": false, "names": ["1/1", "256/243", "10/9", "9/8", "32/27", "5/4", "81/64", "4/3", "45/32", "40/27", "3/2", "128/81", "5/3", "27/16", "16/9", "15/8", "160/81"], "colors": ["#f7ffaf", "#8fc7ef", "#ff9fb7", "#f7ffaf", "#8fc7ef", "#f7ffaf", "#ff9fb7", "#f7ffaf", "#8fc7ef", "#ff9fb7", "#f7ffaf", "#8fc7ef", "#f7ffaf", "#ff9fb7", "#8fc7ef", "#f7ffaf", "#ff9fb7"]},
+            {"group": "Terpstra · Just Intonation", "name": "17-JI-11L-Wilson Bosanquet / Wilson / Terpstra", "right": 3, "upRight": 2, "npo": 17, "enumerate": false, "names": ["R", "22/21", "11/10", "9/8", "7/6", "11/9", "5/4", "4/3", "11/8", "22/15", "3/2", "11/7", "44/27", "5/3", "7/4", "11/6", "15/8"], "colors": ["#8fc7ef", "#f7ffaf", "#ffc37d", "#8fc7ef", "#f7ffaf", "#ffc37d", "#8fc7ef", "#8fc7ef", "#ffc37d", "#ffc37d", "#8fc7ef", "#f7ffaf", "#ffc37d", "#8fc7ef", "#f7ffaf", "#ffc37d", "#8fc7ef"]},
+            {"group": "Terpstra · Just Intonation", "name": "22-JI-5L-Indian Bosanquet / Wilson / Terpstra", "right": 4, "upRight": 3, "npo": 22, "enumerate": false, "names": ["Sa", "ReL-", "ReL+", "Re-", "Re", "GaL", "Gab", "Ga", "Ga+", "Ma", "Ma+", "MaL-", "MaL+", "Pa", "DhaL", "Dhab", "Dha", "Dha+", "NiL+", "Nib", "Ni", "Ni+"], "colors": ["#80df80", "#80cfff", "#ffbfff", "#ffcf80", "#80df80", "#80cfff", "#ffbfff", "#80df80", "#ffcf80", "#80df80", "#ffcf80", "#80cfff", "#ffbfff", "#80df80", "#80cfff", "#ffbfff", "#ffcf80", "#80df80", "#80cfff", "#ffbfff", "#80df80", "#ffcf80"]},
+            {"group": "Terpstra · Just Intonation", "name": "31-JI-7L-Fokker Bosanquet / Wilson / Terpstra", "right": 5, "upRight": 2, "npo": 31, "enumerate": false, "names": ["1/1", "64/63", "135/128", "15/14", "35/32", "9/8", "8/7", "7/6", "135/112", "315/256", "5/4", "9/7", "21/16", "4/3", "175/128", "45/32", "10/7", "35/24", "3/2", "32/21", "14/9", "45/28", "105/64", "5/3", "12/7", "7/4", "16/9", "945/512", "15/8", "40/21", "63/32"], "colors": ["#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#bbaa93", "#cfcfcf", "#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#bbaa93", "#cfcfcf"]},
+            {"group": "Terpstra · Just Intonation", "name": "43-JI-11L-Partch Bosanquet / Wilson / Terpstra", "right": 7, "upRight": 3, "npo": 43, "enumerate": false, "names": ["1/1", "81/80", "33/32", "21/20", "16/15", "12/11", "11/10", "10/9", "9/8", "8/7", "7/6", "32/27", "6/5", "11/9", "5/4", "14/11", "9/7", "21/16", "4/3", "27/20", "11/8", "7/5", "10/7", "16/11", "40/27", "3/2", "32/21", "14/9", "11/7", "8/5", "18/11", "5/3", "27/16", "12/7", "7/4", "16/9", "9/5", "20/11", "11/6", "15/8", "40/21", "64/33", "160/81"], "colors": []},
+            {"group": "Terpstra · Just Intonation", "name": "53-RI-3L Bosanquet / Wilson / Terpstra Male (Western)", "right": 9, "upRight": 5, "npo": 53, "enumerate": false, "names": ["2⁰|3⁰", "2¹⁹|3¹²", "2³⁸|3²⁴", "3¹⁷|2²⁷", "3⁵|2⁸", "2¹¹|3⁷", "2³⁰|3¹⁹", "3²²|2³⁵", "3¹⁰|2¹⁶", "2³|3²", "2²²|3¹⁴", "2⁴¹|3²⁶", "3¹⁵|2²⁴", "3³|2⁵", "2¹⁴|3⁹", "2³³|3²¹", "3²⁰|2³²", "3⁸|2¹³", "2⁶|3⁴", "2²⁵|3¹⁶", "3²⁵|2⁴⁰", "3¹³|2²¹", "3¹|2²", "2¹⁷|3¹¹", "2³⁶|3²³", "3¹⁸|2²⁹", "3⁶|2¹⁰", "2⁹|3⁶", "2²⁸|3¹⁸", "3²³|2³⁷", "3¹¹|2¹⁸", "2¹|3¹", "2²⁰|3¹³", "2³⁹|3²⁵", "3¹⁶|2²⁶", "3⁴|2⁷", "2¹²|3⁸", "2³¹|3²⁰", "3²¹|2³⁴", "3⁹|2¹⁵", "2⁴|3³", "2²³|3¹⁵", "3²⁶|2⁴²", "3¹⁴|2²³", "3²|2⁴", "2¹⁵|3¹⁰", "2³⁴|3²²", "3¹⁹|2³¹", "3⁷|2¹²", "2⁷|3⁵", "2²⁶|3¹⁷", "3²⁴|2³⁹", "3¹²|2²⁰"], "colors": ["#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#abb7c3"]},
+            {"group": "Terpstra · Just Intonation", "name": "53-RI-3L Mirrored Bosanquet/Wilson / Terpstra Female (Eastern)", "right": 9, "upRight": 4, "npo": 53, "enumerate": false, "names": ["2⁰|3⁰", "2¹⁹|3¹²", "2³⁸|3²⁴", "3¹⁷|2²⁷", "3⁵|2⁸", "2¹¹|3⁷", "2³⁰|3¹⁹", "3²²|2³⁵", "3¹⁰|2¹⁶", "2³|3²", "2²²|3¹⁴", "2⁴¹|3²⁶", "3¹⁵|2²⁴", "3³|2⁵", "2¹⁴|3⁹", "2³³|3²¹", "3²⁰|2³²", "3⁸|2¹³", "2⁶|3⁴", "2²⁵|3¹⁶", "3²⁵|2⁴⁰", "3¹³|2²¹", "3¹|2²", "2¹⁷|3¹¹", "2³⁶|3²³", "3¹⁸|2²⁹", "3⁶|2¹⁰", "2⁹|3⁶", "2²⁸|3¹⁸", "3²³|2³⁷", "3¹¹|2¹⁸", "2¹|3¹", "2²⁰|3¹³", "2³⁹|3²⁵", "3¹⁶|2²⁶", "3⁴|2⁷", "2¹²|3⁸", "2³¹|3²⁰", "3²¹|2³⁴", "3⁹|2¹⁵", "2⁴|3³", "2²³|3¹⁵", "3²⁶|2⁴²", "3¹⁴|2²³", "3²|2⁴", "2¹⁵|3¹⁰", "2³⁴|3²²", "3¹⁹|2³¹", "3⁷|2¹²", "2⁷|3⁵", "2²⁶|3¹⁷", "3²⁴|2³⁹", "3¹²|2²⁰"], "colors": ["#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#878787", "#ff9f40", "#878787", "#ff9f40", "#e7e7e7", "#abb7c3", "#ffffff", "#c3b7ab", "#e7e7e7", "#abb7c3"]},
+            {"group": "Terpstra · Equal Temperaments", "name": "19-ed2 Bosanquet / Wilson / Terpstra", "right": 3, "upRight": 1, "npo": 19, "enumerate": false, "names": ["C", "C♯", "D♭", "D", "D♯", "E♭", "E", "E♯/F♭", "F", "F♯", "G♭", "G", "G♯", "A♭", "A", "A♯", "B♭", "B", "B♯/C♭"], "colors": ["#ffffff", "#7fbfd4", "#ff9f40", "#ffffff", "#7fbfd4", "#ff9f40", "#ffffff", "#bfaf8a", "#ffffff", "#7fbfd4", "#ff9f40", "#ffffff", "#7fbfd4", "#ff9f40", "#ffffff", "#7fbfd4", "#ff9f40", "#ffffff", "#bfaf8a"]},
+            {"group": "Terpstra · Equal Temperaments", "name": "31-ed2 Bosanquet / Wilson / Terpstra", "right": 5, "upRight": 2, "npo": 31, "enumerate": false, "names": ["C", "D♭♭", "C♯", "D♭", "C×", "D", "E♭♭", "D♯", "E♭", "D×", "E", "F♭", "E♯", "F", "G♭♭", "F♯", "G♭", "F×", "G", "A♭♭", "G♯", "A♭", "G×", "A", "B♭♭", "A♯", "B♭", "A×", "B", "C♭", "B♯"], "colors": ["#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#bbaa93", "#cfcfcf", "#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#ff9f41", "#cfcfcf", "#bbaa93", "#7b7b7b", "#ffffff", "#bbaa93", "#cfcfcf"]},
+            {"group": "Terpstra · Equal Temperaments", "name": "41-ed2 Bosanquet / Wilson / Terpstra", "right": 7, "upRight": 4, "npo": 41, "enumerate": true, "names": ["0/41", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40"], "colors": ["#ffffff", "#c3b7ab", "#878787", "#ff9f40", "#878787", "#ff9f40", "#abb7c3", "#ffffff", "#c3b7ab", "#878787", "#ff9f40", "#878787", "#ff9f40", "#abb7c3", "#ffffff", "#c3b7ab", "#abb7c3", "#ffffff", "#c3b7ab", "#878787", "#ff9f40", "#878787", "#ff9f40", "#abb7c3", "#ffffff", "#c3b7ab", "#878787", "#ff9f40", "#878787", "#ff9f40", "#abb7c3", "#ffffff", "#c3b7ab", "#878787", "#ff9f40", "#878787", "#ff9f40", "#abb7c3", "#ffffff", "#c3b7ab", "#abb7c3"]}
         ];
+
+        const BEEBOARD_PRESETS = [
+            { id: 'bb12', group: 'BeeBoard', name: '12edo (BeeBoard default)', tag: '12edo',
+              right: 5, upRight: 2, npo: 12, enumerate: false,
+              names: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], firstNoteIndex: 9, base: 2 },
+            { id: 'bb17', group: 'BeeBoard', name: '17edo (BeeBoard)', tag: '17edo',
+              right: 7, upRight: 3, npo: 17, enumerate: true,
+              names: ['A', 'A♯', 'B♭', 'B', 'C', 'C♯', 'D♭', 'D', 'D♯', 'E♭', 'E', 'F', 'F♯', 'G♭', 'G', 'G♯', 'A♭'], firstNoteIndex: 0, base: 22 },
+            { id: 'bb22', group: 'BeeBoard', name: '22edo (BeeBoard)', tag: '22edo',
+              right: 9, upRight: 4, npo: 22, enumerate: false,
+              names: ['A', 'At', 'A♯/B♭', 'Bd', 'B', 'Bt/Cd', 'C', 'Ct', 'C♯/D♭', 'Dd', 'D', 'Dt',
+                      'D♯/E♭', 'Ed', 'E', 'Et/Fd', 'F', 'Ft', 'F♯/G♭', 'Gd', 'G', 'Gt/Ad'], firstNoteIndex: 0, base: 3 }
+        ];
+
+        const SPECIAL_PRESETS = [
+            { id: 'piano', group: 'Special', name: 'Chromatic Piano (scalable generator)', tag: 'Chromatic-Piano', type: 'piano',
+              npo: 12, enumerate: false, names: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
+              firstNoteIndex: 9, base: 0, colorScheme: 'piano',
+              note: 'Chromatic Piano generator — <b>not isomorphic</b>. Row pairs: white keys in the lower row, black keys above them; ' +
+                    'where there is no black key (B–C, E–F) the black key below is repeated (grey, Ch2). Scales with Rows / Columns. ' +
+                    '◀ ▶ moves by one white key; diagonal move is not available.' },
+            { id: 'blank', group: 'Special', name: 'Blank (all keys the same note, Ch1)', tag: 'Blank', type: 'blank',
+              npo: 12, enumerate: false, firstNoteIndex: 9, base: 60, autoChannels: false,
+              note: 'Blank layout: every key plays the same note on Ch1 (Auto channels off, Auto layout off). Edit keys by hand, copy / paste keys, or switch Auto channels on.' }
+        ];
+
+        // the user's own hand-made designs (notes + painted colour groups)
+        const HANDMADE_PRESETS = [
+            {"name":"12edo — hand-made design","tag":"12edo-handmade","npo":12,"firstNoteIndex":9,"names":["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],"rows":10,"cols":14,"notes":[2,7,12,17,22,27,32,37,42,47,52,57,62,67,4,9,14,19,24,29,34,39,44,49,54,59,64,69,1,6,11,16,21,26,31,36,41,46,51,56,61,66,3,8,13,18,23,28,33,38,43,48,53,58,63,68,0,5,10,15,20,25,30,35,40,45,50,55,60,65,2,7,12,17,22,27,32,37,42,47,52,57,62,67,11,4,9,14,19,24,29,34,39,44,49,54,59,64,1,6,11,16,21,26,31,36,41,46,51,56,61,66,10,3,8,13,18,23,28,33,38,43,48,53,58,63,0,5,10,15,20,25,30,35,40,45,50,55,60,65],"groups":["custom_7","custom_7","custom_5","custom_5","custom_5","custom_8","custom_8","custom_12","custom_12","custom_12","custom_10","custom_10","custom_2","custom_2","custom_4","custom_4","custom_5","custom_5","custom_8","custom_8","custom_8","custom_12","custom_12","custom_10","custom_10","custom_10","custom_1","custom_1","custom_4","custom_4","custom_4","custom_3","custom_3","custom_8","custom_8","custom_12","custom_12","custom_12","custom_10","custom_10","custom_1","custom_1","custom_4","custom_4","custom_3","custom_3","custom_3","custom_9","custom_9","custom_12","custom_12","custom_10","custom_10","custom_10","custom_1","custom_1","custom_4","custom_4","custom_4","custom_3","custom_3","custom_9","custom_9","custom_9","custom_15","custom_15","custom_10","custom_10","custom_1","custom_1","custom_4","custom_4","custom_3","custom_3","custom_3","custom_9","custom_9","custom_15","custom_15","custom_15","custom_16","custom_16","custom_1","custom_1","custom_13","custom_6","custom_6","custom_3","custom_3","custom_9","custom_9","custom_9","custom_15","custom_15","custom_16","custom_16","custom_16","custom_17","custom_6","custom_6","custom_6","custom_14","custom_14","custom_9","custom_9","custom_15","custom_15","custom_15","custom_16","custom_16","custom_17","custom_17","custom_13","custom_6","custom_6","custom_14","custom_14","custom_14","custom_12","custom_12","custom_15","custom_15","custom_16","custom_16","custom_16","custom_17","custom_6","custom_6","custom_6","custom_14","custom_14","custom_12","custom_12","custom_12","custom_11","custom_11","custom_16","custom_16","custom_17","custom_17"],"colors":{"custom_1":"#915bb5","custom_2":"#4A4F59","custom_3":"#8080ff","custom_4":"#b14e50","custom_5":"#58965c","custom_6":"#313f5e","custom_7":"#0080ff","custom_8":"#724477","custom_9":"#4a5a2e","custom_10":"#a27455","custom_11":"#999755","custom_12":"#43707c","custom_13":"#586480","custom_14":"#8A826D","custom_15":"#483A54","custom_16":"#5B4E4A","custom_17":"#6A7B83"}},
+            {"name":"17edo — hand-made design","tag":"17edo-handmade","npo":17,"firstNoteIndex":0,"names":["A","A♯","B♭","B","C","C♯","D♭","D","D♯","E♭","E","F","F♯","G♭","G","G♯","A♭"],"rows":10,"cols":14,"notes":[22,29,36,43,50,57,64,71,78,85,92,99,106,113,25,32,39,46,53,60,67,74,81,88,95,102,109,116,21,28,35,42,49,56,63,70,77,84,91,98,105,112,24,31,38,45,52,59,66,73,80,87,94,101,108,115,20,27,34,41,48,55,62,69,76,83,90,97,104,111,23,30,37,44,51,58,65,72,79,86,93,100,107,114,19,26,33,40,47,54,61,68,75,82,89,96,103,110,22,29,36,43,50,57,64,71,78,85,92,99,106,113,18,25,32,39,46,53,60,67,74,81,88,95,102,109,21,28,35,42,49,56,63,70,77,84,91,98,105,112],"groups":["custom_9","custom_9","custom_10","custom_10","custom_10","custom_11","custom_11","custom_6","custom_6","custom_7","custom_7","custom_7","custom_8","custom_8","custom_9","custom_9","custom_10","custom_10","custom_11","custom_11","custom_11","custom_12","custom_12","custom_7","custom_7","custom_8","custom_8","custom_8","custom_9","custom_9","custom_10","custom_10","custom_10","custom_11","custom_11","custom_12","custom_12","custom_12","custom_13","custom_13","custom_8","custom_8","custom_9","custom_9","custom_10","custom_10","custom_11","custom_11","custom_11","custom_12","custom_12","custom_13","custom_13","custom_13","custom_14","custom_14","custom_9","custom_9","custom_10","custom_10","custom_10","custom_11","custom_11","custom_12","custom_12","custom_12","custom_13","custom_13","custom_14","custom_14","custom_1","custom_1","custom_10","custom_10","custom_11","custom_11","custom_11","custom_12","custom_12","custom_13","custom_13","custom_13","custom_14","custom_14","custom_1","custom_1","custom_1","custom_2","custom_2","custom_11","custom_11","custom_12","custom_12","custom_12","custom_13","custom_13","custom_14","custom_14","custom_1","custom_1","custom_2","custom_2","custom_2","custom_3","custom_3","custom_12","custom_12","custom_13","custom_13","custom_13","custom_14","custom_14","custom_1","custom_1","custom_1","custom_2","custom_2","custom_3","custom_3","custom_3","custom_4","custom_4","custom_13","custom_13","custom_14","custom_14","custom_1","custom_1","custom_2","custom_2","custom_2","custom_3","custom_3","custom_4","custom_4","custom_4","custom_5","custom_5","custom_14","custom_14"],"colors":{"custom_1":"#3E5A5A","custom_2":"#0a5f87","custom_3":"#724477","custom_4":"#4a5a2e","custom_5":"#586480","custom_6":"#a27455","custom_7":"#999755","custom_8":"#43707c","custom_9":"#586480","custom_10":"#8A826D","custom_11":"#6f6479","custom_12":"#483A54","custom_13":"#5B4E4A","custom_14":"#6A7B83"}},
+            {"name":"22edo — hand-made design","tag":"22edo-handmade","npo":22,"firstNoteIndex":0,"names":["A","At","A♯/B♭","Bd","B","Bt/Cd","C","Ct","C♯/D♭","Dd","D","Dt","D♯/E♭","Ed","E","Et/Fd","F","Ft","F♯/G♭","Gd","G","Gt/Ad"],"rows":10,"cols":14,"notes":[3,12,21,30,39,48,57,66,75,84,93,102,111,120,7,16,25,34,43,52,61,70,79,88,97,106,115,124,2,11,20,29,38,47,56,65,74,83,92,101,110,119,6,15,24,33,42,51,60,69,78,87,96,105,114,123,1,10,19,28,37,46,55,64,73,82,91,100,109,118,5,14,23,32,41,50,59,68,77,86,95,104,113,122,0,9,18,27,36,45,54,63,72,81,90,99,108,117,4,13,22,31,40,49,58,67,76,85,94,103,112,121,-1,8,17,26,35,44,53,62,71,80,89,98,107,116,3,12,21,30,39,48,57,66,75,84,93,102,111,120],"groups":["custom_1","custom_1","custom_1","custom_2","custom_2","custom_3","custom_3","custom_4","custom_4","custom_4","custom_5","custom_5","custom_6","custom_6","custom_1","custom_1","custom_2","custom_2","custom_2","custom_7","custom_7","custom_4","custom_4","custom_5","custom_5","custom_5","custom_6","custom_6","custom_1","custom_1","custom_1","custom_2","custom_2","custom_7","custom_7","custom_7","custom_8","custom_8","custom_5","custom_5","custom_6","custom_6","custom_1","custom_1","custom_2","custom_2","custom_2","custom_7","custom_7","custom_8","custom_8","custom_8","custom_9","custom_9","custom_6","custom_6","custom_1","custom_1","custom_1","custom_2","custom_2","custom_7","custom_7","custom_7","custom_8","custom_8","custom_9","custom_9","custom_9","custom_10","custom_1","custom_1","custom_2","custom_2","custom_2","custom_7","custom_7","custom_8","custom_8","custom_8","custom_9","custom_9","custom_10","custom_10","custom_1","custom_1","custom_1","custom_2","custom_2","custom_7","custom_7","custom_7","custom_8","custom_8","custom_9","custom_9","custom_9","custom_10","custom_1","custom_1","custom_2","custom_2","custom_2","custom_7","custom_7","custom_8","custom_8","custom_8","custom_9","custom_9","custom_10","custom_10","custom_11","custom_12","custom_12","custom_2","custom_2","custom_7","custom_7","custom_7","custom_8","custom_8","custom_9","custom_9","custom_9","custom_10","custom_12","custom_12","custom_12","custom_13","custom_13","custom_7","custom_7","custom_8","custom_8","custom_8","custom_9","custom_9","custom_10","custom_10"],"colors":{"custom_1":"#8080ff","custom_2":"#0a5f87","custom_3":"#915bb5","custom_4":"#4a5a2e","custom_5":"#cf7727","custom_6":"#43707c","custom_7":"#188613","custom_8":"#724477","custom_9":"#586480","custom_10":"#4e1cd2","custom_11":"#3E5A5A","custom_12":"#58965c","custom_13":"#b14e50"}},
+            {"name":"12edo Chromatic Piano — hand-made design","tag":"12edo-piano-handmade","npo":12,"firstNoteIndex":9,"names":["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],"rows":10,"cols":14,"notes":[0,2,3,5,7,8,10,12,14,15,17,19,20,22,1,1,4,6,6,9,11,13,13,16,18,18,21,23,24,26,27,29,31,32,34,36,38,39,41,43,44,46,25,25,28,30,30,33,35,37,37,40,42,42,45,47,48,50,51,53,55,56,58,60,62,63,65,67,68,70,49,49,52,54,54,57,59,61,61,64,66,66,69,71,72,74,75,77,79,80,82,84,86,87,89,91,92,94,73,73,76,78,78,81,83,85,85,88,90,90,93,95,96,98,99,101,103,104,106,108,110,111,113,115,116,118,97,97,100,102,102,105,107,109,109,112,114,114,117,119],"groups":["custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_1","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2","custom_2","custom_3","custom_2","custom_2","custom_3","custom_2","custom_2"],"colors":{"custom_1":"#ffffff","custom_2":"#000000","custom_3":"#c0c0c0"}}
+        ];
+        const HANDMADE_NOTE = '⚠ <b>Hand-made design — not isomorphic.</b> Notes and colours were placed by hand, so it opens as a free layout ' +
+            '(Auto layout off): Right / Up-Right do not rebuild it, transpose shifts the values in place, colours are the painted groups.';
+
+        const PRESETS = [
+            ...BEEBOARD_PRESETS,
+            ...SPECIAL_PRESETS,
+            ...HANDMADE_PRESETS.map((h, i) => ({
+                ...h, id: 'h' + i, group: '⚠ Hand-made designs (not isomorphic)', type: 'handmade', note: HANDMADE_NOTE,
+                right: h.notes[1] - h.notes[0], upRight: h.notes[h.cols] - h.notes[0]
+            })),
+            ...TERPSTRA_PRESETS.map((p, i) => ({ ...p, id: 't' + i, firstNoteIndex: 0, base: null, tag: makePresetTag(p) }))
+        ];
+
+
+        function makePresetTag(p) {
+            let base = p.name.split(/[\/—|(]/)[0].trim();
+            base = base.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+            if (!/^\d/.test(base)) base = p.npo + 'edo-' + base;
+            return base.substring(0, 32);
+        }
+
+        // Colour of an octave: palette by channel (Ch1 = main colours, Ch2 = duplicates, Ch3+ = hue shifted)
+        const PALETTE_CH1 = ['#b14e50', '#8080ff', '#4a5a2e', '#483A54', '#a27455', '#6A7B83',
+                             '#724477', '#58965c', '#0a5f87', '#999755', '#7A5B6E', '#43707c'];
+        const PALETTE_CH2 = ['#313f5e', '#8A826D', '#43707c', '#cf7727', '#586480', '#915bb5',
+                             '#3E5A5A', '#a48953', '#188613', '#635A70', '#4e1cd2', '#5B4E4A'];
+        const PALETTE_LOW = ['#6b3f5e', '#4f6f8f', '#6b6b3a', '#3d5a4f', '#8a5a3a', '#4a4a7a',
+                             '#7a3d4a', '#2f6a6a', '#7a6a4a', '#55606e', '#3a4a6a', '#5f7a3a'];
+        const PIANO_WHITE = ['#f4f4f4', '#d6d6d6', '#b9b9b9', '#9c9c9c'];
+        const PIANO_BLACK = ['#151515', '#bdbdbd', '#8a8a8a', '#5f5f5f'];
+        const CUSTOM_COLORS = ['#3E5A5A', '#0a5f87', '#724477', '#4a5a2e', '#586480', '#a27455',
+                               '#999755', '#43707c', '#915bb5', '#b14e50', '#8080ff', '#58965c'];
+        const DEFAULT_12_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+        const SYMBOLS = ['♯', '♭', '×', '𝄪', '𝄫', '♮', '↑', '↓', '+', '-', '/', '|',
+                         '⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
 
         let keys = [];
         let selectedKey = null;
         let gridSize = { rows: 10, cols: 14 };
         const hexSize = 45;
-        
-        let groupData = {}; 
-        let activeGroupId = 'ungroup';
+
+        let settings = { npo: 12, enumerate: false, namesByNpo: {}, firstByNpo: {} };
+        let layout = { presetId: 'bb12', type: 'iso', right: 5, upRight: 2, base: 2, auto: true, autoChannels: true,
+                       colorScheme: 'octaves', figureRow: 0, pianoShift: 0, note: '' };
+        // type: 'iso' (Terpstra formula) | 'piano' (piano generator) | 'handmade' | 'blank' (free layouts)
+        // figureRow: how many rows the colour figure has travelled (changed only by transposing)
+        let groupColors = {};       // colour changes of automatic groups (id -> colour)
+        let customGroups = {};      // custom_n -> { id, color, label }
         let nextCustomId = 1;
+        let activeGroupId = null;
+        let lastFocusedNameInput = null;
+        let paintDragging = false;
+        let parkedEdits = [];       // manual key edits that travelled off the board (they come back when moved back)
+        let pasteDragging = false;
+        let clipKey = null;         // copied key state
+        let history = [], histIdx = -1, restoring = false;   // undo / redo
 
-        let globalSettings = {
-            npo: 12,
-            noteNames: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
-            firstNoteIndex: 0
-        };
+        const mod = (a, n) => ((a % n) + n) % n;
+        const getVal = id => document.getElementById(id).value;
+        const setVal = (id, v) => { document.getElementById(id).value = v; };
 
-        let layoutState = {
-            mode: 'vertical' 
-        };
-
-        // --- INITIALIZATION ---
-        function init() {
-            regenerateDefaultGroups();
-            selectUngroupTool();
-            initKeys();
-            updateGlobalUI();
-            setupAutoGenerate();
+        // ---------- names ----------
+        function defaultNames(npo) {
+            return npo === 12 ? DEFAULT_12_NAMES.slice() : Array.from({ length: npo }, (_, i) => String(i));
         }
+        function noteNames() {
+            const n = settings.npo;
+            if (!settings.namesByNpo[n] || settings.namesByNpo[n].length !== n) settings.namesByNpo[n] = defaultNames(n);
+            return settings.namesByNpo[n];
+        }
+        function firstNoteIndex() { return settings.firstByNpo[settings.npo] || 0; }
 
+        // =====================================================================
+        //  GRID
+        // =====================================================================
         function initKeys() {
             keys = [];
             if (gridSize.rows % 2 !== 0) gridSize.rows += 1;
-
             let buttonNumber = 1;
             for (let row = gridSize.rows - 1; row >= 0; row--) {
                 for (let col = 0; col < gridSize.cols; col++) {
-                    keys.push({
-                        id: `${row}-${col}`,
-                        row,
-                        col,
-                        buttonNumber: buttonNumber++,
-                        midiNote: 60,
-                        midiChannel: 1,
-                        groupId: null,
-                        manualColor: '#4b5563'
-                    });
+                    keys.push(blankKey({ id: `${row}-${col}`, row, col, k: gridSize.rows - 1 - row, buttonNumber: buttonNumber++ }));
                 }
             }
-            
+            selectedKey = null;
+        }
+        function blankKey(k) {
+            return Object.assign(k, {
+                pitch: 60, manualPitch: false,       // manual note edit
+                manualChannel: null,                 // manual channel (1-16) or null = automatic
+                groupId: 'auto',                     // 'auto' | group id (painted) | null (individual colour)
+                manualColor: '#4b5563'
+            });
+        }
+        function isManual(k) { return k.manualPitch || k.manualChannel != null || k.groupId !== 'auto'; }
+
+        // Axial (Terpstra) coordinates. k = row from the bottom. Bottom row unshifted, next row half a key right…
+        function axialOf(key) { return { x: key.col - Math.floor(key.k / 2), y: key.k }; }
+        function keyAtAxial(x, y) {
+            if (y < 0 || y >= gridSize.rows) return null;
+            const col = x + Math.floor(y / 2);
+            if (col < 0 || col >= gridSize.cols) return null;
+            return keys.find(k => k.k === y && k.col === col) || null;
+        }
+        function formulaPitch(key) {
+            if (layout.type === 'piano') return pianoPitch(key);
+            const a = axialOf(key);
+            return layout.base + a.x * layout.right + a.y * layout.upRight;
+        }
+
+        // ---- Chromatic Piano generator ----
+        // i-th natural note (single-letter name), counted from MIDI 0
+        function naturalAt(i) {
+            const npo = settings.npo, names = noteNames(), first = firstNoteIndex();
+            const nat = [];
+            for (let n = 0; n < npo; n++) if (isNaturalName(names[mod(n + first, npo)])) nat.push(n);
+            if (!nat.length) return i;
+            return Math.floor(i / nat.length) * npo + nat[mod(i, nat.length)];
+        }
+        // row pairs: lower row = white keys, upper row = black key between the two whites below;
+        // where there is none (B–C, E–F) the previous black key is repeated (it becomes a grey Ch2 duplicate)
+        function pianoPitch(key) {
+            const pair = Math.floor(key.k / 2), upper = key.k % 2 === 1;
+            const w = pair * gridSize.cols + key.col + layout.pianoShift;
+            const a = naturalAt(w);
+            if (!upper) return a + layout.base;
+            const b = naturalAt(w + 1);
+            return (b - a >= 2 ? a + 1 : a - 1) + layout.base;
+        }
+
+
+        // =====================================================================
+        //  COMPUTE (pure): pitches -> MIDI note -> labels -> channels
+        // =====================================================================
+        function compute() {
+            const npo = settings.npo;
+            const first = firstNoteIndex();
             keys.forEach(k => {
-                const oct = Math.floor((k.midiNote + globalSettings.firstNoteIndex) / globalSettings.npo);
-                k.groupId = `default_${oct}`;
+                if (layout.auto && !k.manualPitch) k.pitch = formulaPitch(k);
+                let m = k.pitch;
+                k.wrapped = m < 0 || m > 127;
+                const step = npo <= 127 ? npo : 12;
+                while (m < 0) m += step;
+                while (m > 127) m -= step;
+                k.midiNote = Math.max(0, Math.min(127, m));
+                k.nameDeg = mod(k.midiNote + first, npo);
+                k.nameOct = Math.floor((k.midiNote + first) / npo);
+                k.enumDeg = mod(k.midiNote, npo);
+                k.octave = Math.floor(k.midiNote / npo);       // colour octave (= enumerated octave)
             });
 
-            renderGrid();
-        }
+            // Channels: only duplicates need another channel.
+            // Walk the keys from #1 upwards: 1st time a note appears -> Ch1, 2nd -> Ch2 ...
+            const used = new Map();
+            const take = (n, ch) => { if (!used.has(n)) used.set(n, new Set()); used.get(n).add(ch); };
+            keys.forEach(k => { if (k.manualChannel != null) take(k.midiNote, k.manualChannel); });
+            if (!layout.autoChannels) keys.forEach(k => { if (k.manualChannel == null) k.midiChannel = 1; });
+            else [...keys].sort((a, b) => a.buttonNumber - b.buttonNumber).forEach(k => {
+                if (k.manualChannel != null) { k.midiChannel = k.manualChannel; return; }
+                const set = used.get(k.midiNote) || new Set();
+                let ch = 1;
+                while (set.has(ch) && ch < 16) ch++;
+                k.midiChannel = ch;
+                take(k.midiNote, ch);
+            });
 
-        // --- TRANSPOSE LOGIC (NEW) ---
-        function transposeAll(direction) {
-            // direction: 1 (Up) or -1 (Down)
-            
-            // 1. Find Min/Max
-            let minNote = 127;
-            let maxNote = 0;
-            
+            // Colour copy ("band"): an isomorphic layout repeats itself every P rows. Each repetition gets its
+            // own colour set. Bands are counted from the figure position, so they travel with the figure and
+            // the colour shapes never change while transposing. (Free layout: band = channel order.)
+            const P = periodRows();
             keys.forEach(k => {
-                if (k.midiNote < minNote) minNote = k.midiNote;
-                if (k.midiNote > maxNote) maxNote = k.midiNote;
+                k.band = (layout.auto && layout.type === 'iso' && P) ? Math.floor((k.k - layout.figureRow) / P) : k.midiChannel - 1;
             });
-            
-            // 2. Check Boundaries
-            if (direction === -1 && minNote <= 0) return; // Block down
-            if (direction === 1 && maxNote >= 127) return; // Block up
-            
-            // 3. Apply
-            keys.forEach(k => {
-                k.midiNote += direction;
-                
-                // Update Default Groups (Octaves)
-                if (k.groupId && k.groupId.startsWith('default_')) {
-                    const oct = Math.floor((k.midiNote + globalSettings.firstNoteIndex) / globalSettings.npo);
-                    const newGroupId = `default_${oct}`;
-                    if (groupData[newGroupId]) {
-                        k.groupId = newGroupId;
-                    }
-                }
+        }
+
+        function periodRows() {
+            const R = Math.abs(layout.right), U = Math.abs(layout.upRight);
+            let a = R, b = U; while (b) { [a, b] = [b, a % b]; }
+            return a ? R / a : 0;
+        }
+
+        function countConflicts() {
+            const seen = new Set(); let n = 0;
+            keys.forEach(k => { const id = k.midiNote + '.' + k.midiChannel; if (seen.has(id)) n++; else seen.add(id); });
+            return n;
+        }
+
+        // =====================================================================
+        //  COLOURS
+        // =====================================================================
+        function hueShift(hex, deg) {
+            let r = parseInt(hex.substr(1, 2), 16) / 255, g = parseInt(hex.substr(3, 2), 16) / 255, b = parseInt(hex.substr(5, 2), 16) / 255;
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+            let h = 0, s = 0;
+            if (mx !== mn) {
+                const d = mx - mn;
+                s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+                h = (mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+            }
+            h = mod(h + deg, 360); s = Math.max(s, 0.3);
+            const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+            const to = x => Math.round(x * 255).toString(16).padStart(2, '0');
+            return '#' + to(f(0)) + to(f(8)) + to(f(4));
+        }
+
+        function isNaturalName(name) { return /^[A-Ga-g]$/.test((name || '').trim()); }
+
+        // automatic group of a key: octave × channel, or piano white/black × channel
+        function autoGroupId(k) {
+            if (layout.colorScheme === 'piano') {
+                return `piano_${isNaturalName(noteNames()[k.nameDeg]) ? 'w' : 'b'}_b${k.band}`;
+            }
+            return `oct_${k.octave}_b${k.band}`;
+        }
+
+        function parseGroupId(id) {
+            const p = id.split('_');
+            if (p[0] === 'oct') return { kind: 'oct', octave: parseInt(p[1]), band: parseInt(p[2].slice(1)) };
+            if (p[0] === 'piano') return { kind: 'piano', white: p[1] === 'w', band: parseInt(p[2].slice(1)) };
+            return { kind: 'custom' };
+        }
+
+        function groupColor(id) {
+            if (!id) return null;
+            if (groupColors[id]) return groupColors[id];
+            if (customGroups[id]) return customGroups[id].color;
+            const g = parseGroupId(id);
+            if (g.kind === 'oct') {
+                if (g.band === 0) return PALETTE_CH1[mod(g.octave, 12)];
+                if (g.band === 1) return PALETTE_CH2[mod(g.octave, 12)];
+                if (g.band === -1) return PALETTE_LOW[mod(g.octave, 12)];
+                return hueShift(g.band > 0 ? PALETTE_CH2[mod(g.octave, 12)] : PALETTE_LOW[mod(g.octave, 12)], (g.band - Math.sign(g.band)) * 67);
+            }
+            if (g.kind === 'piano') {
+                const pal = g.white ? PIANO_WHITE : PIANO_BLACK;
+                return pal[Math.min(Math.abs(g.band) + (g.band < 0 ? 1 : 0), pal.length - 1)];
+            }
+            return null;
+        }
+
+        function groupLabel(id) {
+            if (customGroups[id]) return customGroups[id].label || id;
+            const g = parseGroupId(id);
+            const dup = g.band === 0 ? '' : ` · copy ${g.band > 0 ? '+' : ''}${g.band}`;
+            if (g.kind === 'oct') return `Octave ${g.octave}${dup}`;
+            if (g.kind === 'piano') return `${g.white ? 'White' : 'Black'} keys${dup}`;
+            return id;
+        }
+
+        function keyGroupId(k) { return k.groupId === 'auto' ? autoGroupId(k) : k.groupId; }
+
+        function getDisplayColor(k) {
+            if (k.groupId === null) return k.manualColor || '#333';
+            return groupColor(keyGroupId(k)) || '#333';
+        }
+
+        function textColorFor(hex) {
+            const h = hex.replace('#', '');
+            const r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+            return (r * 299 + g * 587 + b * 114) / 1000 >= 150 ? '#111' : '#fff';
+        }
+
+        // =====================================================================
+        //  ACTIONS
+        // =====================================================================
+        function update() { compute(); renderGrid(); updateGroupsUI(); updateSidebarKeyInfo(); record(); }
+
+        // ---------------- undo / redo ----------------
+        function serializeState() {
+            return JSON.stringify({ settings, layout, gridSize, groupColors, customGroups, nextCustomId, parkedEdits,
+                keys: keys.map(k => [k.pitch, k.manualPitch, k.manualChannel, k.groupId, k.manualColor]) });
+        }
+        function record() {
+            if (restoring) return;
+            const st = serializeState();
+            if (history[histIdx] === st) return;
+            history = history.slice(0, histIdx + 1);
+            history.push(st);
+            if (history.length > 300) history.shift();
+            histIdx = history.length - 1;
+        }
+        function restoreState(st) {
+            const d = JSON.parse(st);
+            restoring = true;
+            const sel = selectedKey ? selectedKey.buttonNumber : null;
+            settings = d.settings; layout = d.layout; groupColors = d.groupColors; customGroups = d.customGroups;
+            nextCustomId = d.nextCustomId; parkedEdits = d.parkedEdits;
+            if (d.gridSize.rows !== gridSize.rows || d.gridSize.cols !== gridSize.cols) { gridSize = d.gridSize; initKeys(); }
+            keys.forEach((k, i) => { [k.pitch, k.manualPitch, k.manualChannel, k.groupId, k.manualColor] = d.keys[i]; });
+            selectedKey = keys.find(k => k.buttonNumber === sel) || null;
+            syncInputs();
+            update();
+            restoring = false;
+        }
+        function undo() {
+            if (histIdx <= 0) { toast('Nothing to undo', true); return; }
+            histIdx--; restoreState(history[histIdx]); toast('Undo');
+        }
+        function redo() {
+            if (histIdx >= history.length - 1) { toast('Nothing to redo', true); return; }
+            histIdx++; restoreState(history[histIdx]); toast('Redo');
+        }
+
+
+        function applyPreset(id) {
+            const p = PRESETS.find(x => x.id === id);
+            if (!p) return;
+            layout.presetId = id;
+            layout.type = p.type || 'iso';
+            layout.right = p.right ?? 0;
+            layout.upRight = p.upRight ?? 0;
+            layout.auto = layout.type === 'iso' || layout.type === 'piano';
+            layout.autoChannels = p.autoChannels !== false;
+            layout.colorScheme = p.colorScheme || 'octaves';
+            layout.pianoShift = 0;
+            layout.note = p.note || '';
+            settings.npo = p.npo;
+            settings.enumerate = !!p.enumerate;
+            const names = (p.names || defaultNames(p.npo)).slice(0, p.npo);
+            while (names.length < p.npo) names.push(String(names.length));
+            settings.namesByNpo[p.npo] = names;
+            settings.firstByNpo[p.npo] = p.firstNoteIndex || 0;
+            groupColors = {};
+            customGroups = {}; nextCustomId = 1;
+            parkedEdits = [];
+            layout.figureRow = 0;
+            if (p.rows && (p.rows !== gridSize.rows || p.cols !== gridSize.cols)) { gridSize = { rows: p.rows, cols: p.cols }; initKeys(); }
+            keys.forEach(k => blankKey(k));
+            if (layout.type === 'handmade') {
+                Object.entries(p.colors).forEach(([gid, c]) => addCustomGroup(gid, c, gid.replace('custom_', 'Group ')));
+                [...keys].sort((a, b) => a.buttonNumber - b.buttonNumber).forEach((k, i) => {
+                    if (i < p.notes.length) { k.pitch = p.notes[i]; k.groupId = p.groups[i]; }
+                });
+                layout.base = p.notes[0];
+            } else if (layout.type === 'blank') {
+                layout.base = p.base;
+                keys.forEach(k => { k.pitch = p.base; });
+            } else if (p.base != null) layout.base = p.base;
+
+            else {   // centre the layout in the MIDI range
+                layout.base = 0;
+                const ps = keys.map(formulaPitch);
+                layout.base = Math.round(63.5 - (Math.min(...ps) + Math.max(...ps)) / 2);
+            }
+            syncInputs();
+            update();
+        }
+
+        function syncInputs() {
+            setVal('presetSelect', layout.presetId || '');
+            setVal('rightSteps', layout.right);
+            setVal('upRightSteps', layout.upRight);
+            setVal('npoInput', settings.npo);
+            setVal('rowsInput', gridSize.rows);
+            setVal('colsInput', gridSize.cols);
+            setVal('colorScheme', layout.colorScheme);
+            document.getElementById('autoLayout').checked = layout.auto;
+            document.getElementById('autoChannels').checked = layout.autoChannels;
+            document.getElementById('enumerateScale').checked = settings.enumerate;
+            const w = document.getElementById('layoutWarning');
+            w.innerHTML = layout.note || '';
+            w.style.display = layout.note ? 'block' : 'none';
+            updateNotesUI();
+        }
+
+        function currentPresetMatches() {
+            const p = PRESETS.find(x => x.id === layout.presetId);
+            if (!p || (p.type || 'iso') !== layout.type || p.npo !== settings.npo) return false;
+            return layout.type !== 'iso' || (p.right === layout.right && p.upRight === layout.upRight);
+        }
+
+        function resetAllManual() {
+            keys.forEach(k => { k.manualPitch = false; k.manualChannel = null; k.groupId = 'auto'; });
+            parkedEdits = [];
+            update();
+        }
+
+        // Shortest lattice step (axial) whose interval equals `interval` (screen distance)
+        function shortestVectorForInterval(interval) {
+            const R = layout.right, U = layout.upRight;
+            let best = null, bestD = Infinity;
+            for (let x = -30; x <= 30; x++) for (let y = -30; y <= 30; y++) {
+                if (R * x + U * y !== interval) continue;
+                const sx = x + y / 2, sy = y * 0.866, d = sx * sx + sy * sy;
+                if (d < bestD) { bestD = d; best = { x, y }; }
+            }
+            return best;
+        }
+
+        // Move the world: every key's note changes by d; with a lattice vector v the figure (and all manual
+        // edits) travels by v. `mutate` changes the generator (base note, piano shift, figure row).
+        function transposeBy(d, v, mutate) {
+            const out = keys.filter(k => k.pitch + d < 0 || k.pitch + d > 127).length;
+            if (d && out >= keys.length) { toast('Transpose blocked: all notes would be outside 0–127', true); return; }
+            const outBefore = keys.filter(k => k.wrapped).length;
+            const relocate = layout.auto && v;
+
+            const moved = [];
+            if (relocate) {
+                parkedEdits.forEach(m => moved.push(m));
+                parkedEdits = [];
+                keys.filter(isManual).forEach(k => {
+                    moved.push({ a: axialOf(k), manualPitch: k.manualPitch, pitch: k.pitch, manualChannel: k.manualChannel,
+                                 groupId: k.groupId, manualColor: k.manualColor });
+                    k.manualPitch = false; k.manualChannel = null; k.groupId = 'auto';
+                });
+            } else {
+                keys.forEach(k => { k.pitch += d; });     // free layout / no vector: shift values in place
+            }
+            mutate();
+            moved.forEach(m => {
+                m.a = { x: m.a.x + v.x, y: m.a.y + v.y };
+                const t = keyAtAxial(m.a.x, m.a.y);
+                if (!t) { parkedEdits.push(m); return; }
+                t.manualPitch = m.manualPitch; if (m.manualPitch) t.pitch = m.pitch;
+                t.manualChannel = m.manualChannel; t.groupId = m.groupId; t.manualColor = m.manualColor;
             });
-            
-            // 4. Refresh
-            renderGrid();
-            updateSidebarKeyInfo();
+            if (selectedKey && relocate) selectedKey = keyAtAxial(axialOf(selectedKey).x + v.x, axialOf(selectedKey).y + v.y) || selectedKey;
+            update();
+            const outNow = keys.filter(k => k.wrapped).length;
+            if (outNow > outBefore) toast(`${outNow} key${outNow > 1 ? 's' : ''} outside 0–127 → wrapped by one octave (*)`, true);
         }
 
-        // --- LAYOUT GENERATOR LOGIC ---
+        function transposeGlobal(d) {
+            if (layout.auto && layout.type === 'piano') { transposeBy(d, null, () => { layout.base += d; }); return; }
+            const v = layout.auto ? shortestVectorForInterval(-d) : null;
+            transposeBy(d, v, () => { layout.base += d; if (v) layout.figureRow += v.y; });
+        }
 
-        function generateLayout() {
-            const fillVector = document.getElementById('fillVector').value;
-            const step = parseInt(document.getElementById('layoutStep').value) || 1;
-            const next = (step * 2) + 1;
-            const startNote = parseInt(document.getElementById('layoutStartNote').value) || 0;
+        // move the figure by one key: dx = ±1 horizontally, dy = ±1 along the up-right diagonal
+        function moveFigure(dx, dy) {
+            if (layout.auto && layout.type === 'piano') {
+                if (dy) { toast('Diagonal move is not available for the piano layout', true); return; }
+                transposeBy(0, { x: dx, y: 0 }, () => { layout.pianoShift -= dx; });
+                return;
+            }
+            const d = -(dx * layout.right + dy * layout.upRight);
+            if (!d) { toast('This direction has a 0 step – nothing to move', true); return; }
+            transposeBy(d, layout.auto ? { x: dx, y: dy } : null, () => { layout.base += d; if (layout.auto) layout.figureRow += dy; });
+        }
 
-            const maxR = gridSize.rows - 1;
-            const maxC = gridSize.cols - 1;
+        // =====================================================================
+        //  COPY / PASTE KEY
+        // =====================================================================
+        function copyKey() {
+            if (!selectedKey) { toast('Select a key first', true); return; }
+            const k = selectedKey;
+            clipKey = { pitch: k.pitch, midiNote: k.midiNote, channel: k.midiChannel,
+                        group: k.groupId === null ? null : keyGroupId(k), color: getDisplayColor(k), from: k.buttonNumber };
+            document.getElementById('clipInfo').innerHTML =
+                `Copied <b>#${k.buttonNumber}</b>: ${getCalculatedLabel(k)} · MIDI ${k.midiNote} · Ch${k.midiChannel} · ` +
+                `<span style="display:inline-block;width:0.8rem;height:0.8rem;vertical-align:middle;border:1px solid #9ca3af;background:${clipKey.color}"></span> ` +
+                `${k.groupId === null ? 'individual colour' : groupLabel(clipKey.group)}. <b>Alt + Click / drag</b> on keys pastes.`;
+            toast(`Copied key #${k.buttonNumber}`);
+        }
+        // returns true when the copied channel had to be replaced (same note + channel already on the board)
+        function pasteTo(k) {
+            k.pitch = clipKey.pitch;
+            k.manualPitch = layout.auto && clipKey.pitch !== formulaPitch(k);
+            if (clipKey.group === null) { k.groupId = null; k.manualColor = clipKey.color; }
+            else k.groupId = clipKey.group;
+            const clash = keys.some(o => o !== k && o.midiNote === clipKey.midiNote && o.midiChannel === clipKey.channel);
+            k.manualChannel = clash ? null : clipKey.channel;
+            return clash;
+        }
+        function pasteKey() {
+            if (!clipKey) { toast('Copy a key first', true); return; }
+            if (!selectedKey) { toast('Select a key first', true); return; }
+            const clash = pasteTo(selectedKey);
+            update();
+            if (clash) toast('Same note + channel already exists – channel set automatically', true);
+        }
 
-            keys.forEach(key => {
-                let dx, dy;
-                
-                // Parse fill vector direction
-                const isDown = fillVector.includes('down');
-                const isUp = fillVector.includes('up');
-                const isMirror = fillVector.includes('mirror');
-                
-                // Calculate position based on direction
-                if (isDown) {
-                    dy = maxR - key.row;  // Start from bottom
-                } else if (isUp) {
-                    dy = key.row;  // Start from top
-                } else {
-                    dy = key.row;  // Default
-                }
-                
-                // Handle mirror for diagonal
-                if (isMirror) {
-                    dx = maxC - key.col;  // Mirror horizontally
-                } else {
-                    dx = key.col;
-                }
+        // =====================================================================
+        //  SVG EXPORT
+        // =====================================================================
+        function buildSVG() {
+            const sp = Math.max(1, parseFloat(getVal('svgSpacing')) || 19);   // centre-to-centre distance (mm)
+            const r = sp / Math.sqrt(3);                                      // hexagon radius (corner)
+            const m = sp / 2;                                                 // margin
+            const W = gridSize.cols * sp + sp / 2 + 2 * m;
+            const H = (gridSize.rows - 1) * 1.5 * r + 2 * r + 2 * m;
+            const f = x => Math.round(x * 1000) / 1000;
+            const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const centre = k => ({ x: m + sp / 2 + k.col * sp + (k.row % 2 === 0 ? sp / 2 : 0), y: m + r + k.row * 1.5 * r });
+            const hexPts = c => Array.from({ length: 6 }, (_, i) => {
+                const ang = Math.PI / 3 * i - Math.PI / 2;
+                return `${f(c.x + r * Math.cos(ang))},${f(c.y + r * Math.sin(ang))}`;
+            }).join(' ');
 
-                let noteVal = startNote;
-
-                if (fillVector.startsWith('vertical')) {
-                    // Zig-Zag Vertical
-                    const verticalShift = Math.floor(dy / 2) - ( (dy % 2) * step );
-                    const horizontalShift = dx * next;
-                    noteVal = startNote + verticalShift + horizontalShift;
-
-                } else if (fillVector.startsWith('horizontal')) {
-                    // Alternating Horizontal
-                    const horizontalShift = dx * step;
-                    const verticalShift = (Math.floor(dy / 2) * (step - 1)) + ( (dy % 2) * step );
-                    noteVal = startNote + horizontalShift + verticalShift;
-
-                } else if (fillVector.startsWith('diagonal')) {
-                    noteVal = startNote + (dx * step) + (dy * step);
-                }
-
-                let channel = 1;
-                while (noteVal > 127) {
-                    noteVal -= 12;
-                    channel++;
-                }
-                while (noteVal < 0) {
-                    noteVal += 12;
-                }
-                
-                if (channel > 16) channel = 16; 
-                
-                key.midiNote = noteVal;
-                key.midiChannel = channel;
-                
-                const oct = Math.floor((noteVal + globalSettings.firstNoteIndex) / globalSettings.npo);
-                key.groupId = `default_${oct}`;
+            const sorted = [...keys].sort((a, b) => a.buttonNumber - b.buttonNumber);
+            const groups = new Map();
+            sorted.forEach(k => {
+                const color = getDisplayColor(k);
+                const gid = k.groupId === null ? 'individual-' + color.slice(1) : keyGroupId(k);
+                const label = k.groupId === null ? 'Individual ' + color : groupLabel(gid);
+                if (!groups.has(gid)) groups.set(gid, { label, color, keys: [] });
+                groups.get(gid).keys.push(k);
             });
 
-            renderGrid();
-            updateSidebarKeyInfo();
-            
-            // Don't show alert if auto-generating
-            const autoGen = document.getElementById('autoGenerate');
-            if (!autoGen || !autoGen.checked) {
-                alert("Layout Generated!");
-            }
+            let out = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+            out += `<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" ` +
+                   `width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}">\n`;
+            out += `  <title>${esc(designFileBase())} — key spacing ${sp} mm</title>\n`;
+            out += `  <g id="keys" inkscape:groupmode="layer" inkscape:label="Keys (by colour group)">\n`;
+            groups.forEach((g, gid) => {
+                out += `    <g id="grp-${esc(gid.replace(/[^A-Za-z0-9_-]/g, '_'))}" inkscape:label="${esc(g.label)}" fill="${g.color}" stroke="#333333" stroke-width="${f(sp * 0.015)}">\n`;
+                g.keys.forEach(k => {
+                    out += `      <polygon id="key-${k.buttonNumber}" data-button="${k.buttonNumber}" data-note="${esc(getCalculatedLabel(k))}" ` +
+                           `data-midi="${k.midiNote}.${k.midiChannel}" points="${hexPts(centre(k))}"/>\n`;
+                });
+                out += `    </g>\n`;
+            });
+            out += `  </g>\n`;
+            out += `  <g id="note-names" inkscape:groupmode="layer" inkscape:label="Note names" font-family="Arial, Helvetica, sans-serif" font-weight="bold" text-anchor="middle">\n`;
+            sorted.forEach(k => {
+                const c = centre(k), name = noteName(k);
+                const fs = sp * 0.27 * (name.length > 3 ? 3.4 / name.length : 1);
+                out += `    <text id="name-${k.buttonNumber}" x="${f(c.x)}" y="${f(c.y + fs * 0.35)}" font-size="${f(fs)}" fill="${textColorFor(getDisplayColor(k))}">` +
+                       `${esc(name)}<tspan font-size="${f(sp * 0.15)}" dx="${f(sp * 0.02)}">${labelOctave(k)}</tspan></text>\n`;
+            });
+            out += `  </g>\n`;
+            out += `  <g id="button-numbers" inkscape:groupmode="layer" inkscape:label="Button numbers" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" opacity="0.7">\n`;
+            sorted.forEach(k => {
+                const c = centre(k);
+                out += `    <text id="num-${k.buttonNumber}" x="${f(c.x)}" y="${f(c.y - r * 0.5)}" font-size="${f(sp * 0.12)}" fill="${textColorFor(getDisplayColor(k))}">#${k.buttonNumber}</text>\n`;
+            });
+            out += `  </g>\n</svg>\n`;
+            return out;
+        }
+        function saveSVGAs() {
+            const sp = parseFloat(getVal('svgSpacing')) || 19;
+            saveFileAs(buildSVG(), `${designFileBase()}_${sp}mm.svg`, 'image/svg+xml;charset=utf-8', 'svg');
         }
 
-        // Setup auto-generate functionality
-        function setupAutoGenerate() {
-            const autoGenCheckbox = document.getElementById('autoGenerate');
-            const fillVectorSelect = document.getElementById('fillVector');
-            const stepInput = document.getElementById('layoutStep');
-            const startNoteInput = document.getElementById('layoutStartNote');
-            
-            function maybeAutoGenerate() {
-                if (autoGenCheckbox && autoGenCheckbox.checked) {
-                    generateLayout();
-                }
-            }
-            
-            if (fillVectorSelect) fillVectorSelect.onchange = maybeAutoGenerate;
-            if (stepInput) stepInput.oninput = maybeAutoGenerate;
-            if (startNoteInput) startNoteInput.oninput = maybeAutoGenerate;
-        }
-
-        // --- GROUP LOGIC ---
-
-        function regenerateDefaultGroups() {
-            const maxOctave = Math.ceil(128 / globalSettings.npo);
-            for(let id in groupData) {
-                if(groupData[id].type === 'default') delete groupData[id];
-            }
-            for(let i=0; i <= maxOctave; i++) {
-                const color = OCTAVE_COLORS[i % OCTAVE_COLORS.length];
-                const id = `default_${i}`;
-                groupData[id] = { id, type: 'default', color, label: `Def ${i}` };
-            }
-            updateGroupsUI();
-        }
-
+        // =====================================================================
+        //  GROUPS UI
+        // =====================================================================
         function addNewCustomGroup() {
             const id = `custom_${nextCustomId++}`;
-            const color = OCTAVE_COLORS[(Object.keys(groupData).length) % OCTAVE_COLORS.length];
-            groupData[id] = { id, type: 'custom', color, label: `Grp ${nextCustomId-1}` };
-            setActiveGroup(id);
-            updateGroupsUI();
-        }
-
-        function setActiveGroup(id) {
+            const n = Object.keys(customGroups).length;
+            customGroups[id] = { id, color: CUSTOM_COLORS[n % CUSTOM_COLORS.length], label: `Group ${nextCustomId - 1}` };
             activeGroupId = id;
             updateGroupsUI();
+            record();
         }
 
-        function selectUngroupTool() {
-            activeGroupId = 'ungroup';
-            updateGroupsUI();
+        function setGroupColor(id, color) {
+            if (customGroups[id]) customGroups[id].color = color;
+            else groupColors[id] = color;
+            renderGrid(); updateGroupsUI(); updateSidebarKeyInfo(); record();
         }
 
-        function updateGroupColor(id, newColor) {
-            if(groupData[id]) {
-                groupData[id].color = newColor;
-                const box = document.getElementById(`group-box-${id}`);
-                if(box) box.style.backgroundColor = newColor;
-                renderGrid();
-                updateSidebarKeyInfo();
-            }
+        function makeGroupBox(id, labelText, overridden) {
+            const color = groupColor(id);
+            const div = document.createElement('div');
+            div.id = 'group-box-' + id;
+            div.className = `group-item ${id === activeGroupId ? 'active' : ''} ${overridden ? 'overridden' : ''}`;
+            div.style.backgroundColor = color;
+            div.title = groupLabel(id) + ' (Ctrl+Click to change colour' + (overridden ? ', Ctrl+Shift+Click to restore default' : '') + ')';
+            const lbl = document.createElement('span');
+            lbl.className = 'group-label';
+            lbl.textContent = labelText;
+            div.appendChild(lbl);
+            const input = document.createElement('input');
+            input.type = 'color';
+            input.value = color;
+            div.onclick = (e) => {
+                if (e.target === input) return;
+                if (e.ctrlKey && e.shiftKey && groupColors[id]) { delete groupColors[id]; renderGrid(); updateGroupsUI(); record(); return; }
+                if (e.ctrlKey) { e.preventDefault(); input.click(); return; }
+                activeGroupId = id; updateGroupsUI();
+            };
+            input.oninput = (e) => setGroupColor(id, e.target.value);
+            div.appendChild(input);
+            return div;
         }
 
         function updateGroupsUI() {
-            const defContainer = document.getElementById('defaultGroupsContainer');
-            const custContainer = document.getElementById('customGroupsContainer');
-            
-            defContainer.innerHTML = '';
-            const addBtn = custContainer.querySelector('.btn-add-group');
-            custContainer.innerHTML = '';
-            
-            Object.values(groupData).sort((a,b) => {
-                const getNum = s => parseInt(s.split('_')[1]);
-                return getNum(a.id) - getNum(b.id);
-            }).forEach(group => {
-                const div = document.createElement('div');
-                div.id = `group-box-${group.id}`;
-                div.className = `group-item ${group.id === activeGroupId ? 'active' : ''}`;
-                div.style.backgroundColor = group.color;
-                div.title = `${group.label} (Ctrl+Click to change color)`;
-                
-                const lbl = document.createElement('span');
-                lbl.className = 'group-label';
-                lbl.textContent = group.type === 'default' ? group.id.replace('default_', 'D') : group.id.replace('custom_', 'C');
-                div.appendChild(lbl);
+            const def = document.getElementById('defaultGroupsContainer');
+            const cust = document.getElementById('customGroupsContainer');
+            def.innerHTML = '';
+            const addBtn = cust.querySelector('.btn-add-group');
+            cust.innerHTML = '';
 
-                const input = document.createElement('input');
-                input.type = 'color';
-                input.value = group.color;
-                
-                div.onclick = (e) => {
-                    if (e.target === input) return;
-                    if (e.ctrlKey) { e.preventDefault(); input.click(); } 
-                    else { setActiveGroup(group.id); }
-                };
-                input.oninput = (e) => updateGroupColor(group.id, e.target.value);
-                div.appendChild(input);
-
-                if(group.type === 'default') defContainer.appendChild(div);
-                else custContainer.appendChild(div);
+            // automatic groups that are on the board (plus painted ones), rows by channel
+            const ids = new Set();
+            keys.forEach(k => { ids.add(autoGroupId(k)); if (k.groupId && k.groupId !== 'auto' && !customGroups[k.groupId]) ids.add(k.groupId); });
+            const list = [...ids].map(id => ({ id, ...parseGroupId(id) })).filter(g => g.kind !== 'custom');
+            const bands = [...new Set(list.map(g => g.band))].sort((a, b) => a - b);
+            const P = periodRows();
+            bands.forEach(b => {
+                const lab = document.createElement('div');
+                lab.className = 'group-row-label';
+                lab.textContent = b === 0 ? 'Main copy' : `Copy ${b > 0 ? '+' : ''}${b}` + (layout.auto && P ? ` (repeats ${P} rows ${b > 0 ? 'higher' : 'lower'})` : '');
+                def.appendChild(lab);
+                list.filter(g => g.band === b)
+                    .sort((a, b2) => a.kind === 'oct' ? a.octave - b2.octave : (b2.white - a.white))
+                    .forEach(g => {
+                        const mark = g.band === 0 ? '' : (g.band > 0 ? '′'.repeat(Math.min(g.band, 3)) : '‚'.repeat(Math.min(-g.band, 3)));
+                        const text = g.kind === 'oct' ? `O${g.octave}${mark}` : `${g.white ? 'W' : 'B'}${mark}`;
+                        def.appendChild(makeGroupBox(g.id, text, !!groupColors[g.id]));
+                    });
             });
-            custContainer.appendChild(addBtn);
 
-            const ungroupBtn = document.getElementById('ungroupBtn');
-            if(activeGroupId === 'ungroup') ungroupBtn.classList.add('active');
-            else ungroupBtn.classList.remove('active');
+            Object.values(customGroups)
+                .sort((a, b) => parseInt(a.id.split('_').pop()) - parseInt(b.id.split('_').pop()))
+                .forEach(g => cust.appendChild(makeGroupBox(g.id, g.id.replace('custom_', 'C'), false)));
+            cust.appendChild(addBtn);
         }
 
-        // --- UTILS & RENDER ---
-
-        function darkenHex(hex, percent) {
-            hex = hex.replace(/^\#/, '');
-            let r = parseInt(hex.substring(0, 2), 16);
-            let g = parseInt(hex.substring(2, 4), 16);
-            let b = parseInt(hex.substring(4, 6), 16);
-            r = Math.floor(r * (100 - percent) / 100);
-            g = Math.floor(g * (100 - percent) / 100);
-            b = Math.floor(b * (100 - percent) / 100);
-            r = Math.max(0, r); g = Math.max(0, g); b = Math.max(0, b);
-            const toHex = (c) => { const h = c.toString(16); return h.length === 1 ? '0' + h : h; };
-            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        function paintKey(key) {
+            if (!activeGroupId) { toast('Select a group box first', true); return; }
+            key.groupId = activeGroupId === autoGroupId(key) ? 'auto' : activeGroupId;
+            if (selectedKey === key) updateSidebarKeyInfo();
+            renderGrid();
+            record();
         }
 
-        function getDisplayColor(key) {
-            if (key.groupId && groupData[key.groupId]) {
-                const baseColor = groupData[key.groupId].color;
-                const darkenPercent = (key.midiChannel - 1) * 3; 
-                return darkenHex(baseColor, darkenPercent);
-            }
-            return key.manualColor || '#333';
-        }
-
+        // =====================================================================
+        //  RENDER
+        // =====================================================================
         function hexPoints(size) {
-            const points = [];
+            const pts = [];
             for (let i = 0; i < 6; i++) {
-                const angle = (Math.PI / 3) * i - Math.PI / 2;
-                points.push([size * Math.cos(angle), size * Math.sin(angle)]);
+                const a = (Math.PI / 3) * i - Math.PI / 2;
+                pts.push([size * Math.cos(a), size * Math.sin(a)]);
             }
-            return points.map(p => p.join(',')).join(' ');
+            return pts.map(p => p.join(',')).join(' ');
         }
-
         function getHexPosition(row, col, size) {
             const xOffset = row % 2 === 0 ? size * Math.sqrt(3) / 2 : 0;
-            const x = col * size * Math.sqrt(3) + xOffset;
-            const y = row * size * 1.5;
-            return { x, y };
+            return { x: col * size * Math.sqrt(3) + xOffset, y: row * size * 1.5 };
         }
-
-        function getCalculatedLabel(midiNote) {
-            const npo = globalSettings.npo;
-            const offset = globalSettings.firstNoteIndex;
-            const idx = (midiNote + offset) % npo;
-            const oct = Math.floor((midiNote + offset) / npo);
-            return `${globalSettings.noteNames[idx]}${oct}`;
+        function noteName(k) {
+            if (settings.enumerate) return String(k.enumDeg);
+            const n = noteNames()[k.nameDeg];
+            return (n === undefined || n === '') ? String(k.nameDeg) : n;
         }
+        function labelOctave(k) { return settings.enumerate ? k.octave : k.nameOct; }
+        function getCalculatedLabel(k) { return `${noteName(k)}${labelOctave(k)}`; }
 
         function renderGrid() {
             const svg = document.getElementById('hexGrid');
-            const width = gridSize.cols * hexSize * Math.sqrt(3) + hexSize * 3;
-            const height = gridSize.rows * hexSize * 1.5 + hexSize * 3;
-            
-            svg.setAttribute('width', width);
-            svg.setAttribute('height', height);
+            svg.setAttribute('width', gridSize.cols * hexSize * Math.sqrt(3) + hexSize * 3);
+            svg.setAttribute('height', gridSize.rows * hexSize * 1.5 + hexSize * 3);
             svg.innerHTML = '';
+            const NS = 'http://www.w3.org/2000/svg';
+            const pts = hexPoints(hexSize), ptsInner = hexPoints(hexSize - 4);
 
             keys.forEach(key => {
                 const { x, y } = getHexPosition(key.row, key.col, hexSize);
-                const isSelected = selectedKey?.id === key.id;
-                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                const isSel = selectedKey === key;
+                const g = document.createElementNS(NS, 'g');
                 g.setAttribute('transform', `translate(${x + hexSize * 2}, ${y + hexSize * 2})`);
                 g.setAttribute('class', 'hex');
-                
                 g.onmousedown = (e) => {
-                    if (e.ctrlKey && e.button === 0) {
+                    if (e.button !== 0) return;
+                    if (e.altKey) {
                         e.preventDefault();
-                        if (activeGroupId === 'ungroup') { key.groupId = null; } 
-                        else { key.groupId = activeGroupId; }
-                        if (selectedKey && selectedKey.id === key.id) updateSidebarKeyInfo();
-                        renderGrid();
-                    } else if (e.button === 0) { selectKey(key); }
+                        if (!clipKey) { toast('Copy a key first (Key tab or Ctrl+C)', true); return; }
+                        pasteDragging = true; pasteTo(key); update();
+                    }
+                    else if (e.ctrlKey) { e.preventDefault(); paintDragging = true; paintKey(key); }
+                    else selectKey(key);
+                };
+                g.onmouseenter = (e) => {
+                    if (paintDragging && e.ctrlKey && (e.buttons & 1)) paintKey(key);
+                    if (pasteDragging && e.altKey && (e.buttons & 1) && clipKey) { pasteTo(key); update(); }
                 };
 
                 g.onwheel = (e) => {
-                    if (selectedKey && selectedKey.id === key.id) {
-                        e.preventDefault();
-                        const delta = e.deltaY < 0 ? 1 : -1;
-                        let val = key.midiNote + delta;
-                        val = Math.max(0, Math.min(127, val));
-                        if (val !== key.midiNote) {
-                            key.midiNote = val;
-                            if(key.groupId && key.groupId.startsWith('default_')) {
-                                const newOct = Math.floor((val + globalSettings.firstNoteIndex) / globalSettings.npo);
-                                const newGroupId = `default_${newOct}`;
-                                if(groupData[newGroupId]) key.groupId = newGroupId;
-                            }
-                            updateSidebarKeyInfo();
-                            renderGrid();
-                        }
-                    }
+                    if (selectedKey === key) { e.preventDefault(); setKeyPitch(key, key.pitch + (e.deltaY < 0 ? 1 : -1)); }
                 };
-                
+
                 const color = getDisplayColor(key);
-                const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-                polygon.setAttribute('points', hexPoints(hexSize));
-                polygon.setAttribute('fill', isSelected ? '#3b82f6' : color);
-                polygon.setAttribute('stroke', isSelected ? '#fff' : '#6b7280');
-                polygon.setAttribute('stroke-width', isSelected ? '4' : '2');
-                g.appendChild(polygon);
-                
-                const createText = (y, fill, size, content, weight='normal') => {
-                    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                    t.setAttribute('text-anchor', 'middle');
-                    t.setAttribute('y', y);
-                    t.setAttribute('fill', fill);
-                    t.setAttribute('font-size', size);
-                    if(weight !== 'normal') t.setAttribute('font-weight', weight);
+                const txt = textColorFor(color);
+                const poly = document.createElementNS(NS, 'polygon');
+                poly.setAttribute('points', pts);
+                poly.setAttribute('class', 'body');
+                poly.setAttribute('fill', color);
+                poly.setAttribute('stroke', isSel ? '#fff' : '#6b7280');
+                poly.setAttribute('stroke-width', isSel ? '5' : '2');
+                g.appendChild(poly);
+                if (isSel) {
+                    const inner = document.createElementNS(NS, 'polygon');
+                    inner.setAttribute('points', ptsInner);
+                    inner.setAttribute('fill', 'none'); inner.setAttribute('stroke', '#3b82f6'); inner.setAttribute('stroke-width', '2');
+                    g.appendChild(inner);
+                }
+                const text = (ty, size, content, opacity = 1, fill = txt) => {
+                    const t = document.createElementNS(NS, 'text');
+                    t.setAttribute('text-anchor', 'middle'); t.setAttribute('y', ty);
+                    t.setAttribute('fill', fill); t.setAttribute('font-size', size);
+                    if (opacity !== 1) t.setAttribute('opacity', opacity);
                     t.textContent = content;
                     return t;
                 };
+                const dim = 0.8;
+                g.appendChild(text('-19', '12', `#${key.buttonNumber}`, dim));
 
-                g.appendChild(createText('-18', '#e5e7eb', '14', `#${key.buttonNumber}`));
-                g.appendChild(createText('2', '#fff', '16', getCalculatedLabel(key.midiNote), 'bold'));
-                g.appendChild(createText('18', '#bfdbfe', '12', key.midiNote));
-                g.appendChild(createText('32', '#bbf7d0', '11', `Ch${key.midiChannel}`));
+                const name = noteName(key);
+                const nameSize = Math.max(9, Math.min(17, 17 * (name.length > 3 ? 3.4 / name.length : 1)));
+                const lab = document.createElementNS(NS, 'text');
+                lab.setAttribute('text-anchor', 'middle'); lab.setAttribute('y', '3');
+                lab.setAttribute('fill', txt); lab.setAttribute('font-weight', 'bold');
+                const t1 = document.createElementNS(NS, 'tspan'); t1.setAttribute('font-size', nameSize); t1.textContent = name;
+                const t2 = document.createElementNS(NS, 'tspan'); t2.setAttribute('font-size', '11'); t2.setAttribute('dx', '1');
+                t2.setAttribute('opacity', '0.85'); t2.textContent = labelOctave(key);
+                lab.appendChild(t1); lab.appendChild(t2);
+                g.appendChild(lab);
+
+                const marks = (key.wrapped ? '*' : '') + (key.manualPitch ? '✎' : '');
+                g.appendChild(text('19', '11', `${key.midiNote}${marks}`, dim));
+                g.appendChild(text('32', '10', `Ch${key.midiChannel}${key.manualChannel != null ? '✎' : ''}`, 1, txt === '#fff' ? '#bbf7d0' : '#14532d'));
                 svg.appendChild(g);
             });
+            updateHeaderInfo();
+        }
+
+        function updateHeaderInfo() {
+            const notes = keys.map(k => k.midiNote);
+            const chans = Math.max(...keys.map(k => k.midiChannel));
+            const wrapped = keys.filter(k => k.wrapped).length;
+            const manual = layout.auto ? keys.filter(isManual).length : 0;
+            const conflicts = countConflicts();
+            const geo = layout.type === 'iso' && layout.auto ? `R${layout.right} UR${layout.upRight}` : layout.type;
+            let s = `${settings.npo}-step · ${geo} · MIDI ${Math.min(...notes)}–${Math.max(...notes)} · ${chans} channel${chans > 1 ? 's' : ''}`;
+            const parts = [];
+            if (!layout.auto) parts.push(layout.type === 'handmade' ? '⚠ hand-made design (free layout)' : 'free layout (auto off)');
+            if (layout.type === 'piano' && layout.auto) parts.push('piano generator');
+            if (!layout.autoChannels) parts.push('auto channels off');
+            if (manual) parts.push(`${manual} manually edited key${manual > 1 ? 's' : ''} (✎)`);
+            if (wrapped) parts.push(`<span class="warn">${wrapped} wrapped (*)</span>`);
+            if (conflicts) parts.push(`<span class="warn">⚠ ${conflicts} note/channel conflict${conflicts > 1 ? 's' : ''}</span>`);
+            if (parts.length) s += '<br>' + parts.join(' · ');
+            document.getElementById('headerInfo').innerHTML = s;
+            const k1 = keys.find(k => k.buttonNumber === 1);
+            document.getElementById('baseNoteLabel').textContent = k1 ? `${k1.pitch} (${getCalculatedLabel(k1)})` : '–';
         }
 
         function selectKey(key) {
             selectedKey = key;
+            activeGroupId = key.groupId === null ? null : keyGroupId(key);
+            updateGroupsUI();
             updateSidebarKeyInfo();
             renderGrid();
+            const box = activeGroupId && document.getElementById('group-box-' + activeGroupId);
+            if (box) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
 
-        // --- GLOBAL & SIDEBAR ---
-
-        function updateGlobalUI() {
-            const npoInput = document.getElementById('npoInput');
-            npoInput.value = globalSettings.npo;
-            npoInput.onchange = (e) => {
-                const val = parseInt(e.target.value) || 12;
-                if(val !== globalSettings.npo) {
-                    globalSettings.npo = val;
-                    regenerateNoteNamesArray();
-                    regenerateDefaultGroups();
-                    keys.forEach(k => {
-                        const oct = Math.floor((k.midiNote + globalSettings.firstNoteIndex) / globalSettings.npo);
-                        k.groupId = `default_${oct}`;
-                    });
-                    updateGlobalUI();
-                    renderGrid();
-                    updateSidebarKeyInfo();
-                }
-            };
-
-            const container = document.getElementById('noteNamesContainer');
-            container.innerHTML = '';
-            const select = document.getElementById('firstNoteSelect');
-            select.innerHTML = '';
-
-            globalSettings.noteNames.forEach((name, index) => {
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.value = name;
-                input.oninput = (e) => {
-                    globalSettings.noteNames[index] = e.target.value;
-                    updateFirstNoteSelectText();
-                    renderGrid();
-                    updateSidebarKeyInfo();
-                };
-                container.appendChild(input);
-                const option = document.createElement('option');
-                option.value = index;
-                option.text = name;
-                if(index === globalSettings.firstNoteIndex) option.selected = true;
-                select.appendChild(option);
-            });
-
-            select.onchange = (e) => {
-                globalSettings.firstNoteIndex = parseInt(e.target.value);
-                regenerateDefaultGroups();
-                 keys.forEach(k => {
-                    if(k.groupId && k.groupId.startsWith('default_')) {
-                        const oct = Math.floor((k.midiNote + globalSettings.firstNoteIndex) / globalSettings.npo);
-                        k.groupId = `default_${oct}`;
-                    }
-                });
-                renderGrid();
-                updateSidebarKeyInfo();
-            };
-            
-            document.getElementById('rowsInput').onchange = (e) => {
-                let val = parseInt(e.target.value) || 10;
-                if (val % 2 !== 0) val += 1;  // Make even
-                if (val < 4) val = 4;  // Minimum 4
-                e.target.value = val;
-                gridSize.rows = val;
-                initKeys();
-            };
-            document.getElementById('colsInput').onchange = (e) => {
-                let val = parseInt(e.target.value) || 4;
-                if (val < 4) val = 4;  // Minimum 4
-                gridSize.cols = val;
-                e.target.value = val;
-                initKeys();
-            };
+        // =====================================================================
+        //  KEY SETTINGS
+        // =====================================================================
+        function setKeyPitch(key, val) {
+            val = Math.max(-127, Math.min(254, val));
+            if (val === key.pitch && key.manualPitch) return;
+            key.pitch = val;
+            key.manualPitch = !(layout.auto && val === formulaPitch(key));
+            update();
         }
 
-        function updateFirstNoteSelectText() {
-            const select = document.getElementById('firstNoteSelect');
-            for(let i=0; i<select.options.length; i++){
-                select.options[i].text = globalSettings.noteNames[i];
-            }
-        }
-
-        function regenerateNoteNamesArray() {
-            const newArr = [];
-            const defaultNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-            for(let i=0; i<globalSettings.npo; i++){
-                if(globalSettings.npo === 12 && i < 12) newArr.push(defaultNames[i]);
-                else newArr.push((i+1).toString());
-            }
-            globalSettings.noteNames = newArr;
-            globalSettings.firstNoteIndex = 0;
+        function groupDescription(k) {
+            if (k.groupId === null) return 'Individual colour';
+            const id = keyGroupId(k);
+            return groupLabel(id) + (k.groupId === 'auto' ? ' — automatic' : ' — painted');
         }
 
         function updateSidebarKeyInfo() {
-            const sidebar = document.getElementById('keySettings');
-            if (!selectedKey) {
-                sidebar.innerHTML = '<div style="color:#9ca3af; text-align:center; padding:1rem;">Select a key</div>';
-                return;
-            }
-            
-            let groupName = "Ungrouped (Individual)";
-            if (selectedKey.groupId && groupData[selectedKey.groupId]) {
-                const g = groupData[selectedKey.groupId];
-                groupName = (g.type === 'default' ? 'Default ' : 'Custom ') + g.id.split('_')[1];
-            }
-
-            sidebar.innerHTML = `
-                <div class="form-group">
-                    <label>Button Number</label>
-                    <div style="color:#fff; font-weight:bold;">#${selectedKey.buttonNumber}</div>
+            const el = document.getElementById('keySettings');
+            if (!selectedKey) { el.innerHTML = '<div style="color:#9ca3af; text-align:center; padding:1rem;">Select a key</div>'; return; }
+            const k = selectedKey;
+            const dupes = keys.filter(o => o !== k && o.midiNote === k.midiNote).map(o => `#${o.buttonNumber} (Ch${o.midiChannel})`);
+            el.innerHTML = `
+                <div class="grid-inputs">
+                    <div class="form-group"><label>Button Number</label><div style="font-weight:bold;">#${k.buttonNumber}</div></div>
+                    <div class="form-group"><label>Label</label>
+                        <div style="font-weight:bold; font-size:1.1rem;">${noteName(k)}<sub>${labelOctave(k)}</sub>
+                        <span style="font-size:0.8rem;color:#9ca3af">(step ${k.enumDeg})</span></div></div>
                 </div>
-                <div class="form-group">
-                    <label>Calculated Label</label>
-                    <div style="color:#fff; font-weight:bold; font-size:1.1rem;">
-                        ${getCalculatedLabel(selectedKey.midiNote)}
+                <div class="grid-inputs">
+                    <div class="form-group">
+                        <label>MIDI Note ${k.manualPitch ? '(manual ✎)' : '(auto)'}</label>
+                        <input type="number" id="keyNoteInput" class="scroll-input" value="${k.pitch}">
+                    </div>
+                    <div class="form-group">
+                        <label>MIDI Channel ${k.manualChannel != null ? '(manual ✎)' : '(auto)'}</label>
+                        <input type="number" id="keyChanInput" class="scroll-input" value="${k.midiChannel}" min="1" max="16">
                     </div>
                 </div>
+                ${k.wrapped ? `<div class="hint warn">Note ${k.pitch} is outside 0–127 → sent as ${k.midiNote}.</div>` : ''}
+                <div class="hint" style="margin-bottom:0.6rem">Same note elsewhere: ${dupes.length ? dupes.join(', ') : '—'}</div>
                 <div class="form-group">
-                    <label>MIDI Note (Scrollable)</label>
-                    <input type="number" id="keyNoteInput" class="scroll-input" 
-                           value="${selectedKey.midiNote}" min="0" max="127">
-                </div>
-                <div class="form-group">
-                    <label>MIDI Channel (Scrollable)</label>
-                    <input type="number" id="keyChanInput" class="scroll-input" 
-                           value="${selectedKey.midiChannel}" min="1" max="16">
-                </div>
-                <div class="form-group">
-                    <label>Current Color Group</label>
-                    <div style="background:#374151; padding:0.5rem; border-radius:0.25rem; font-size:0.9rem; margin-bottom:0.5rem;">
-                        ${groupName}
+                    <label>Color Group</label>
+                    <div style="display:flex; align-items:center; gap:0.5rem;" class="value-box">
+                        <span style="flex:none; width:1.1rem; height:1.1rem; border-radius:0.2rem; border:1px solid #9ca3af; background:${getDisplayColor(k)}"></span>
+                        <span>${groupDescription(k)}</span>
                     </div>
                 </div>
                 <div class="form-group">
                     <label>Individual Color</label>
                     <div class="color-picker-row">
-                        <input type="color" id="keyColorPicker" value="${selectedKey.manualColor}">
-                        <span style="font-size:0.8rem; color:#9ca3af;">${selectedKey.manualColor}</span>
+                        <input type="color" id="keyColorPicker" value="${getDisplayColor(k)}">
+                        <span style="font-size:0.8rem; color:#9ca3af;">${getDisplayColor(k)}</span>
                     </div>
                 </div>
+                ${isManual(k) ? '<button class="btn-secondary btn-small" id="keyResetBtn">Reset this key to automatic</button>' : ''}
             `;
-
             const noteIn = document.getElementById('keyNoteInput');
             const chanIn = document.getElementById('keyChanInput');
-            const colorPick = document.getElementById('keyColorPicker');
-            
-            setupScrollInput(noteIn, 'midiNote', 0, 127);
-            setupScrollInput(chanIn, 'midiChannel', 1, 16);
-
-            colorPick.oninput = (e) => {
-                selectedKey.manualColor = e.target.value;
-                selectedKey.groupId = null; 
+            const noteUpd = () => { const v = parseInt(noteIn.value); if (!isNaN(v)) setKeyPitch(k, v); };
+            noteIn.addEventListener('change', noteUpd);
+            attachWheel(noteIn, noteUpd);
+            const chanUpd = () => {
+                let v = parseInt(chanIn.value); if (isNaN(v)) return;
+                k.manualChannel = Math.max(1, Math.min(16, v));
+                update();
+            };
+            chanIn.addEventListener('change', chanUpd);
+            attachWheel(chanIn, chanUpd);
+            document.getElementById('keyColorPicker').oninput = (e) => {
+                k.manualColor = e.target.value; k.groupId = null;
                 e.target.nextElementSibling.textContent = e.target.value;
-                const groupLabelDiv = sidebar.querySelectorAll('div')[4].querySelector('div');
-                if(groupLabelDiv) groupLabelDiv.textContent = "Ungrouped (Individual)";
-                renderGrid();
+                renderGrid(); record();
             };
+            const rb = document.getElementById('keyResetBtn');
+            if (rb) rb.onclick = () => { k.manualPitch = false; k.manualChannel = null; k.groupId = 'auto'; update(); };
         }
 
-        function setupScrollInput(el, field, min, max) {
-            const update = () => {
-                let val = parseInt(el.value) || min;
-                val = Math.max(min, Math.min(max, val));
-                el.value = val;
-                if(selectedKey) {
-                    selectedKey[field] = val;
-                    if(field === 'midiNote' && selectedKey.groupId && selectedKey.groupId.startsWith('default_')) {
-                         const newOct = Math.floor((val + globalSettings.firstNoteIndex) / globalSettings.npo);
-                         const newGroupId = `default_${newOct}`;
-                         if(groupData[newGroupId]) selectedKey.groupId = newGroupId;
-                    }
-                    updateSidebarKeyInfo(); 
-                    renderGrid();
-                }
-            };
-            el.oninput = update;
+        // =====================================================================
+        //  INPUTS
+        // =====================================================================
+        function attachWheel(el, onChange) {
             el.addEventListener('wheel', (e) => {
-                if(document.activeElement === el || el.matches(':hover')){
+                if (document.activeElement === el || el.matches(':hover')) {
                     e.preventDefault();
-                    let val = parseInt(el.value) || min;
-                    val += (e.deltaY < 0 ? 1 : -1);
-                    el.value = Math.max(min, Math.min(max, val));
+                    let v = parseInt(el.value); if (isNaN(v)) v = 0;
+                    v += e.deltaY < 0 ? 1 : -1;
+                    const mn = el.min !== '' ? parseInt(el.min) : -Infinity, mx = el.max !== '' ? parseInt(el.max) : Infinity;
+                    el.value = Math.max(mn, Math.min(mx, v));
+                    onChange();
+                }
+            }, { passive: false });
+        }
+
+        function wireInputs() {
+            const sel = document.getElementById('presetSelect');
+            sel.innerHTML = '<option value="">— Custom —</option>';
+            const groups = {};
+            PRESETS.forEach(p => {
+                if (!groups[p.group]) { groups[p.group] = document.createElement('optgroup'); groups[p.group].label = p.group; sel.appendChild(groups[p.group]); }
+                const o = document.createElement('option');
+                o.value = p.id; o.textContent = (p.type || 'iso') === 'iso' ? `${p.name}  [R${p.right} UR${p.upRight}]` : p.name;
+                groups[p.group].appendChild(o);
+            });
+            sel.onchange = () => { if (sel.value) applyPreset(sel.value); };
+
+            const onParam = () => {
+                const R = parseInt(getVal('rightSteps')), U = parseInt(getVal('upRightSteps')), N = parseInt(getVal('npoInput'));
+                if (isNaN(R) || isNaN(U) || !N || N < 1) return;
+                const geomChanged = R !== layout.right || U !== layout.upRight;
+                layout.right = R; layout.upRight = U;
+                if (geomChanged && layout.type === 'piano') layout.type = 'iso';
+                if (N !== settings.npo) { settings.npo = N; updateNotesUI(); }
+                const match = currentPresetMatches();
+                setVal('presetSelect', match ? layout.presetId : '');
+                if (!match && layout.note) { layout.note = ''; syncInputs(); }
+                update();
+            };
+            ['rightSteps', 'upRightSteps', 'npoInput'].forEach(id => {
+                const el = document.getElementById(id);
+                el.addEventListener('input', onParam);
+                attachWheel(el, onParam);
+            });
+
+            document.getElementById('autoLayout').onchange = (e) => {
+                layout.auto = e.target.checked;
+                if (!layout.auto) keys.forEach(k => { k.manualPitch = false; });   // values stay as they are now
+                else if (layout.type === 'handmade' || layout.type === 'blank') { layout.type = 'iso'; layout.note = ''; syncInputs(); }
+                update();
+            };
+            document.getElementById('enumerateScale').onchange = (e) => { settings.enumerate = e.target.checked; renderGrid(); updateSidebarKeyInfo(); record(); };
+            document.getElementById('colorScheme').onchange = (e) => { layout.colorScheme = e.target.value; update(); };
+
+            const onGrid = () => {
+                let r = parseInt(getVal('rowsInput')) || 10, c = parseInt(getVal('colsInput')) || 14;
+                if (r % 2) r += 1;
+                r = Math.max(4, r); c = Math.max(4, c);
+                setVal('rowsInput', r); setVal('colsInput', c);
+                gridSize = { rows: r, cols: c };
+                const old = new Map(keys.map(k => [k.k + ',' + k.col, k]));
+                initKeys();
+                keys.forEach(k => { const o = old.get(k.k + ',' + k.col); if (o) Object.assign(k, { pitch: o.pitch, manualPitch: o.manualPitch, manualChannel: o.manualChannel, groupId: o.groupId, manualColor: o.manualColor }); });
+                update();
+            };
+            document.getElementById('rowsInput').onchange = onGrid;
+            document.getElementById('colsInput').onchange = onGrid;
+
+            const bar = document.getElementById('symbolBar');
+            SYMBOLS.forEach(s => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.textContent = s;
+                b.onmousedown = e => e.preventDefault();
+                b.onclick = () => {
+                    const inp = lastFocusedNameInput;
+                    if (!inp) { toast('Select a note name field first', true); return; }
+                    const st = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? inp.value.length;
+                    inp.value = inp.value.slice(0, st) + s + inp.value.slice(en);
+                    inp.focus(); inp.setSelectionRange(st + s.length, st + s.length);
+                    inp.dispatchEvent(new Event('input'));
+                };
+                bar.appendChild(b);
+            });
+
+            document.addEventListener('mouseup', () => { paintDragging = false; pasteDragging = false; });
+
+            document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+            document.getElementById('autoChannels').onchange = (e) => { layout.autoChannels = e.target.checked; update(); };
+        }
+
+        function updateNotesUI() {
+            const container = document.getElementById('noteNamesContainer');
+            const select = document.getElementById('firstNoteSelect');
+            container.innerHTML = ''; select.innerHTML = '';
+            const names = noteNames();
+            names.forEach((name, i) => {
+                const input = document.createElement('input');
+                input.type = 'text'; input.value = name; input.title = `Degree ${i}`;
+                input.onfocus = () => { lastFocusedNameInput = input; };
+                input.oninput = (e) => {
+                    names[i] = e.target.value;
+                    select.options[i].text = `${i}: ${e.target.value}`;
                     update();
-                }
-            }, {passive:false});
-        }
-
-        // --- EXPORT / IMPORT ---
-        function copyToClipboard(text, type) {
-            navigator.clipboard.writeText(text).then(() => alert(`${type} copied!`)).catch(err => console.error(err));
-        }
-
-        function exportKeymap() {
-            const sorted = [...keys].sort((a,b) => a.buttonNumber - b.buttonNumber);
-            let output = "";
-            let colCount = 0;
-            sorted.forEach((k, index) => {
-                output += `${k.midiNote}.${k.midiChannel}\n`;
-                colCount++;
-                if (colCount === gridSize.cols && index < sorted.length - 1) {
-                    output += "\n"; colCount = 0;
-                }
+                };
+                container.appendChild(input);
+                const o = document.createElement('option');
+                o.value = i; o.text = `${i}: ${name}`;
+                select.appendChild(o);
             });
-            copyToClipboard(output, 'Keymap export');
+            select.value = firstNoteIndex();
+            select.onchange = (e) => { settings.firstByNpo[settings.npo] = parseInt(e.target.value); update(); };
         }
 
-        function exportDesign() {
-            let out = `[SETTINGS]\nNPO=${globalSettings.npo}\nFirstNoteIndex=${globalSettings.firstNoteIndex}\nNoteNames=${globalSettings.noteNames.join(',')}\nRows=${gridSize.rows}\nCols=${gridSize.cols}\n\n[GROUPS]\n`;
-            Object.values(groupData).forEach(g => out += `${g.id}:${g.color}:${g.type}\n`);
-            out += `\n[KEYS]\n`;
-            const sorted = [...keys].sort((a,b) => a.buttonNumber - b.buttonNumber);
-            sorted.forEach(k => {
-                const label = getCalculatedLabel(k.midiNote);
-                const gid = k.groupId ? k.groupId : 'null';
-                out += `${k.midiNote}.${k.midiChannel},${label},${k.manualColor},${gid}\n`;
+        // =====================================================================
+        //  FILES
+        // =====================================================================
+        function toast(msg, isError) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show' + (isError ? ' error' : '');
+            clearTimeout(t._h);
+            t._h = setTimeout(() => t.className = 'toast', 2600);
+        }
+
+        function designFileBase() {
+            const p = currentPresetMatches() ? PRESETS.find(x => x.id === layout.presetId) : null;
+            const tag = p ? p.tag : `${settings.npo}edo`;
+            const geo = layout.type === 'iso' ? `R${layout.right}-UR${layout.upRight}` : null;
+            const parts = [`BeeBoard_${tag}`, geo, `${gridSize.rows}x${gridSize.cols}`, `start${keys.find(k => k.buttonNumber === 1)?.pitch ?? layout.base}`].filter(Boolean);
+            if (!layout.auto && layout.type !== 'handmade' && layout.type !== 'blank') parts.push('free');
+            return parts.join('_').replace(/[^A-Za-z0-9_.-]/g, '-');
+        }
+
+        async function saveFileAs(content, filename, mimeType, ext) {
+            if (typeof window.showSaveFilePicker === 'function' && window.isSecureContext) {
+                try {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: filename,
+                        types: [{ description: ext.toUpperCase() + ' file', accept: { [mimeType.split(';')[0]]: ['.' + ext] } }]
+                    });
+                    const w = await handle.createWritable();
+                    await w.write(content); await w.close();
+                    toast(`Saved: ${handle.name}`);
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') { toast('Save cancelled'); return; }
+                    console.error('showSaveFilePicker error:', err);
+                }
+            }
+            const url = URL.createObjectURL(new Blob([content], { type: mimeType }));
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            toast(`Downloaded: ${filename}`);
+        }
+
+        function buildKeymapText() {
+            const sorted = [...keys].sort((a, b) => a.buttonNumber - b.buttonNumber);
+            let out = '', col = 0;
+            sorted.forEach((k, i) => {
+                out += `${k.midiNote}.${k.midiChannel}\n`;
+                if (++col === gridSize.cols && i < sorted.length - 1) { out += '\n'; col = 0; }
             });
-            copyToClipboard(out, 'Design export');
+            return out;
+        }
+        function saveKeymapAs() {
+            const c = countConflicts();
+            if (c) toast(`Warning: ${c} note/channel conflict${c > 1 ? 's' : ''}`, true);
+            saveFileAs(buildKeymapText(), designFileBase() + '_keymap.txt', 'text/plain;charset=utf-8', 'txt');
+        }
+        function copyKeymap() {
+            navigator.clipboard.writeText(buildKeymapText()).then(() => toast('Keymap copied!')).catch(() => toast('Copy failed', true));
+        }
+
+        function buildDesignJSON() {
+            const groups = {};
+            [...keys].sort((a, b) => a.buttonNumber - b.buttonNumber).forEach(k => {
+                const id = keyGroupId(k);
+                if (id && !groups[id]) groups[id] = { color: groupColor(id), type: customGroups[id] ? 'custom' : 'automatic', label: groupLabel(id), changed: !!groupColors[id] };
+            });
+            Object.values(customGroups).forEach(g => { groups[g.id] = { color: g.color, type: 'custom', label: g.label }; });
+            Object.entries(groupColors).forEach(([id, c]) => { if (!groups[id]) groups[id] = { color: c, type: 'automatic', label: groupLabel(id), changed: true }; });
+            const design = {
+                format: 'beeboard-design', version: 3, name: designFileBase(),
+                settings: { npo: settings.npo, firstNoteIndex: firstNoteIndex(), noteNames: noteNames(), enumerate: settings.enumerate,
+                            rows: gridSize.rows, cols: gridSize.cols },
+                layout: { preset: layout.presetId || null, type: layout.type, rightSteps: layout.right, upRightSteps: layout.upRight,
+                          baseNote: layout.base, figureRow: layout.figureRow, pianoShift: layout.pianoShift,
+                          autoLayout: layout.auto, autoChannels: layout.autoChannels, colorScheme: layout.colorScheme },
+                groups,
+                keys: [...keys].sort((a, b) => a.buttonNumber - b.buttonNumber).map(k => ({
+                    button: k.buttonNumber, position: `${k.midiNote}.${k.midiChannel}`, pitch: k.pitch,
+                    note: getCalculatedLabel(k), color: getDisplayColor(k), group: keyGroupId(k),
+                    manualPitch: k.manualPitch || undefined, manualChannel: k.manualChannel ?? undefined,
+                    paintedGroup: k.groupId !== 'auto' && k.groupId !== null ? k.groupId : undefined,
+                    manualColor: k.groupId === null ? k.manualColor : undefined
+                }))
+            };
+            const json = JSON.stringify(design, null, 2);
+            return json.replace(/\{\n\s+"button": [\s\S]*?\n\s+\}/g, m => m.replace(/\n\s*/g, ' '));
+        }
+        function saveDesignAs() {
+            saveFileAs(buildDesignJSON(), designFileBase() + '_design.json', 'application/json;charset=utf-8', 'json');
         }
 
         function importDesign(event) {
             const file = event.target.files[0];
-            if(!file) return;
+            if (!file) return;
             const reader = new FileReader();
             reader.onload = (e) => {
-                const lines = e.target.result.split('\n').map(l => l.trim());
-                let section = '';
-                let tempKeysData = [], tempGroupsData = {};
-                let iNPO = globalSettings.npo, iRows = gridSize.rows, iCols = gridSize.cols;
-                
-                for(let line of lines) {
-                    if(!line) continue;
-                    if(line.startsWith('[')) { section = line; continue; }
-                    if(section === '[SETTINGS]') {
-                        const [k, v] = line.split('=');
-                        if(k === 'NPO') iNPO = parseInt(v);
-                        if(k === 'FirstNoteIndex') globalSettings.firstNoteIndex = parseInt(v);
-                        if(k === 'NoteNames') globalSettings.noteNames = v.split(',');
-                        if(k === 'Rows') iRows = parseInt(v);
-                        if(k === 'Cols') iCols = parseInt(v);
-                    } else if(section === '[GROUPS]') {
-                        const [id, color, type] = line.split(':');
-                        tempGroupsData[id] = { id, color, type: type || 'custom', label: (type||'custom') === 'default' ? id.replace('default_', 'Def ') : id.replace('custom_', 'Grp ') };
-                    } else if(section === '[KEYS]') tempKeysData.push(line);
-                }
-                
-                globalSettings.npo = iNPO; gridSize.rows = iRows; gridSize.cols = iCols;
-                document.getElementById('npoInput').value = iNPO;
-                document.getElementById('rowsInput').value = iRows;
-                document.getElementById('colsInput').value = iCols;
-                initKeys();
-                groupData = tempGroupsData;
-                
-                let maxCust = 0;
-                Object.keys(groupData).forEach(k => { if(k.startsWith('custom_')) { const n=parseInt(k.split('_')[1]); if(n>maxCust) maxCust=n; }});
-                nextCustomId = maxCust + 1;
-
-                tempKeysData.forEach((line, i) => {
-                    if(i < keys.length) {
-                        const parts = line.split(',');
-                        const [n, c] = parts[0].split('.');
-                        keys[i].midiNote = parseInt(n); keys[i].midiChannel = parseInt(c);
-                        keys[i].manualColor = parts[2];
-                        keys[i].groupId = (parts[3] && parts[3] !== 'null') ? parts[3] : null;
-                    }
-                });
-                updateGlobalUI(); updateGroupsUI(); renderGrid();
-                alert('Import successful!');
+                try {
+                    const text = e.target.result.trim();
+                    if (text.startsWith('{')) {
+                        const d = JSON.parse(text);
+                        if (d.format === 'beeboard-design' && d.version >= 3) loadV3(d);
+                        else if (d.format === 'beeboard-design') loadV2(d);
+                        else loadLegacy(legacyFromJSON(d));
+                    } else loadLegacy(legacyFromTXT(text));
+                    toast('Import successful!');
+                } catch (err) { console.error(err); toast('Import failed: ' + err.message, true); }
+                event.target.value = '';
             };
             reader.readAsText(file);
         }
 
+        function startImport(s) {
+            settings.npo = s.npo || 12;
+            settings.namesByNpo[settings.npo] = (s.noteNames || defaultNames(settings.npo)).slice();
+            settings.firstByNpo[settings.npo] = s.firstNoteIndex || 0;
+            settings.enumerate = !!s.enumerate;
+            gridSize = { rows: s.rows || 10, cols: s.cols || 14 };
+            initKeys();
+            groupColors = {}; customGroups = {}; nextCustomId = 1; parkedEdits = []; layout.figureRow = 0;
+            layout.type = 'iso'; layout.pianoShift = 0; layout.autoChannels = true; layout.note = '';
+        }
+        function addCustomGroup(id, color, label) {
+            customGroups[id] = { id, color, label: label || id };
+            const n = parseInt(id.split('_').pop());
+            if (!isNaN(n)) nextCustomId = Math.max(nextCustomId, n + 1);
+        }
+        function finishImport() { syncInputs(); update(); }
+
+        function loadV3(d) {
+            startImport(d.settings || {});
+            const l = d.layout || {};
+            layout.presetId = l.preset || ''; layout.right = l.rightSteps ?? 5; layout.upRight = l.upRightSteps ?? 2;
+            layout.base = l.baseNote ?? 0; layout.figureRow = l.figureRow || 0; layout.auto = l.autoLayout !== false; layout.colorScheme = l.colorScheme || 'octaves';
+            layout.type = l.type || 'iso'; layout.pianoShift = l.pianoShift || 0; layout.autoChannels = l.autoChannels !== false;
+            const pr = PRESETS.find(x => x.id === layout.presetId);
+            layout.note = pr && (pr.type || 'iso') === layout.type ? (pr.note || '') : '';
+            Object.entries(d.groups || {}).forEach(([id, g]) => {
+                if (g.type === 'custom') addCustomGroup(id, g.color, g.label);
+                else if (g.changed) groupColors[id] = g.color;
+            });
+            const byB = new Map((d.keys || []).map(k => [k.button, k]));
+            keys.forEach(k => {
+                const s = byB.get(k.buttonNumber); if (!s) return;
+                k.pitch = s.pitch ?? parseInt(String(s.position).split('.')[0]);
+                k.manualPitch = !!s.manualPitch;
+                k.manualChannel = s.manualChannel ?? null;
+                k.groupId = s.manualColor ? null : (s.paintedGroup || 'auto');
+                if (s.manualColor) k.manualColor = s.manualColor;
+            });
+            finishImport();
+        }
+
+        // previous version of this editor (v2): keep notes, painted custom groups, manual channels
+        function loadV2(d) {
+            startImport(d.settings || {});
+            const l = d.layout || {};
+            layout.presetId = l.preset || ''; layout.right = l.rightSteps ?? 5; layout.upRight = l.upRightSteps ?? 2;
+            layout.base = l.startNote ?? 0; layout.auto = true; layout.colorScheme = 'octaves';
+            Object.entries(d.groups || {}).forEach(([id, g]) => { if (g.type === 'custom') addCustomGroup(id, g.color, g.label); });
+            const byB = new Map((d.keys || []).map(k => [k.button, k]));
+            keys.forEach(k => {
+                const s = byB.get(k.buttonNumber); if (!s) return;
+                const p = s.pitch ?? parseInt(String(s.position).split('.')[0]);
+                k.manualPitch = p !== formulaPitch(k); k.pitch = p;
+                k.manualChannel = s.channelOverride ?? null;
+                if (s.group && customGroups[s.group]) k.groupId = s.group;
+                else if (s.group === null) { k.groupId = null; k.manualColor = s.manualColor || s.color; }
+            });
+            // mostly hand-made notes (e.g. piano layout) -> open as a free layout instead of hundreds of exceptions
+            if (keys.filter(k => k.manualPitch).length > keys.length / 4) {
+                layout.auto = false;
+                keys.forEach(k => { k.manualPitch = false; });
+            }
+            finishImport();
+        }
+
+        function legacyFromTXT(text) {
+            const out = { settings: {}, groups: {}, keys: [] };
+            let section = '';
+            text.split('\n').map(l => l.trim()).forEach(line => {
+                if (!line) return;
+                if (line.startsWith('[')) { section = line; return; }
+                if (section === '[SETTINGS]') {
+                    const [k, v] = line.split('=');
+                    if (k === 'NPO') out.settings.npo = parseInt(v);
+                    if (k === 'FirstNoteIndex') out.settings.firstNoteIndex = parseInt(v);
+                    if (k === 'NoteNames') out.settings.noteNames = v.split(',');
+                    if (k === 'Rows') out.settings.rows = parseInt(v);
+                    if (k === 'Cols') out.settings.cols = parseInt(v);
+                } else if (section === '[GROUPS]') {
+                    const [id, color] = line.split(':');
+                    out.groups[id] = { color };
+                } else if (section === '[KEYS]') {
+                    const p = line.split(',');
+                    out.keys.push({ position: p[0], group: p[3] && p[3] !== 'null' ? p[3] : null, color: p[2] });
+                }
+            });
+            return out;
+        }
+        function legacyFromJSON(d) {
+            return { settings: d.settings || {}, groups: d.groups || {},
+                     keys: (d.keys || []).map(k => ({ position: k.position, group: k.group && k.group !== 'null' ? k.group : null, color: k.borderColor || k.color })) };
+        }
+        // first editor version: a free (hand-made) layout with its own colour groups
+        function loadLegacy(d) {
+            startImport(d.settings);
+            const map = id => 'custom_' + id.replace('default_', 'd').replace('custom_', '');
+            Object.entries(d.groups).forEach(([id, g]) => addCustomGroup(map(id), g.color, id));
+            const sorted = [...keys].sort((a, b) => a.buttonNumber - b.buttonNumber);
+            d.keys.forEach((s, i) => {
+                const k = sorted[i]; if (!k) return;
+                k.pitch = parseInt(String(s.position).split('.')[0]);
+                k.groupId = s.group && customGroups[map(s.group)] ? map(s.group) : 'auto';
+            });
+            const at = (kk, cc) => keys.find(x => x.k === kk && x.col === cc);
+            layout.presetId = '';
+            layout.right = at(0, 1).pitch - at(0, 0).pitch;
+            layout.upRight = at(1, 0).pitch - at(0, 0).pitch;
+            layout.base = at(0, 0).pitch;
+            layout.auto = false;
+            layout.colorScheme = 'octaves';
+            finishImport();
+        }
+
+        // =====================================================================
+        //  KEYBOARD NAVIGATION + START
+        // =====================================================================
+        function showTab(name) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.tab === name));
+        }
+
         document.addEventListener('keydown', (e) => {
-            if(e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-            if(!selectedKey) { if(keys.length) selectKey(keys[0]); return; }
+            const typing = (e.target.tagName === 'INPUT' && e.target.type === 'text') || e.target.tagName === 'TEXTAREA';
+            if ((e.ctrlKey || e.metaKey) && !typing) {
+                const kk = e.key.toLowerCase();
+                if (kk === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+                if (kk === 'y' || (kk === 'z' && e.shiftKey)) { e.preventDefault(); redo(); return; }
+                if (kk === 'c' && selectedKey && !String(window.getSelection())) { e.preventDefault(); copyKey(); return; }
+                if (kk === 'v' && selectedKey && clipKey) { e.preventDefault(); pasteKey(); return; }
+            }
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+            if (!selectedKey) { if (keys.length && e.key.startsWith('Arrow')) selectKey(keys[0]); return; }
             let r = selectedKey.row, c = selectedKey.col, moved = false;
-            if(e.key === 'ArrowLeft') { c--; moved=true; }
-            else if(e.key === 'ArrowRight') { c++; moved=true; }
-            else if(e.key === 'ArrowUp') { r--; moved=true; }
-            else if(e.key === 'ArrowDown') { r++; moved=true; }
-            if(moved) { e.preventDefault(); const t = keys.find(k => k.row === r && k.col === c); if(t) selectKey(t); }
+            if (e.key === 'ArrowLeft') { c--; moved = true; }
+            else if (e.key === 'ArrowRight') { c++; moved = true; }
+            else if (e.key === 'ArrowUp') { r--; moved = true; }
+            else if (e.key === 'ArrowDown') { r++; moved = true; }
+            if (moved) { e.preventDefault(); const t = keys.find(k => k.row === r && k.col === c); if (t) selectKey(t); }
         });
 
-        init();
+        initKeys();
+        wireInputs();
+        applyPreset('bb12');
     </script>
 </body>
 </html>
